@@ -1,7 +1,6 @@
 package com.ferreteria.inventario.controller;
 
 import com.ferreteria.inventario.dto.PaginaResponse;
-import com.ferreteria.inventario.dto.VentaItemRequest;
 import com.ferreteria.inventario.model.Producto;
 import com.ferreteria.inventario.service.ProductoExportService;
 import com.ferreteria.inventario.service.ProductoService;
@@ -14,6 +13,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -148,22 +148,6 @@ public class ProductoController {
                 .body(archivo);
     }
 
-    // ---- Proceso transaccional ----
-
-    @Operation(summary = "Registrar venta (versión anterior)", deprecated = true,
-            description = "Se mantiene por compatibilidad. Use POST /api/ventas, que además guarda el historial de la venta. Roles: ADMIN, USER.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Venta registrada y stock descontado"),
-            @ApiResponse(responseCode = "400", description = "Venta vacía o cantidad inválida", content = @Content),
-            @ApiResponse(responseCode = "404", description = "No existe alguno de los productos", content = @Content),
-            @ApiResponse(responseCode = "409", description = "Stock insuficiente: no se descuenta nada (rollback)", content = @Content)
-    })
-    @PostMapping("/venta")
-    public Map<String, Object> registrarVenta(@RequestBody List<VentaItemRequest> items) {
-        double total = productoService.registrarVenta(items);
-        return Map.of("mensaje", "Venta registrada correctamente", "total", total);
-    }
-
     // ---- CRUD ----
 
     @Operation(summary = "Obtener producto por id", description = "Roles: ADMIN, USER.")
@@ -193,7 +177,8 @@ public class ProductoController {
         return productoService.guardarProducto(producto);
     }
 
-    @Operation(summary = "Actualizar producto", description = "Rol: ADMIN.")
+    @Operation(summary = "Actualizar producto",
+            description = "Rol: ADMIN. Si se omite 'categoria', se conserva el texto actual.")
     @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Datos actualizados del producto",
             content = @Content(mediaType = "application/json",
                     examples = @ExampleObject(value = EJEMPLO_PRODUCTO)))
@@ -211,7 +196,10 @@ public class ProductoController {
                 .map(productoExistente -> {
 
                     productoExistente.setNombre(producto.getNombre());
-                    productoExistente.setCategoria(producto.getCategoria());
+                    // La categoría solo se cambia si el cuerpo la trae; si se omite, se conserva la actual
+                    if (StringUtils.isNotBlank(producto.getCategoria())) {
+                        productoExistente.setCategoria(producto.getCategoria());
+                    }
                     productoExistente.setMarca(producto.getMarca());
                     productoExistente.setPrecio(producto.getPrecio());
                     productoExistente.setStock(producto.getStock());

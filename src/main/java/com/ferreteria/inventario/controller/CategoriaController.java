@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,7 +49,7 @@ public class CategoriaController {
             @ApiResponse(responseCode = "409", description = "Ya existe una categoría con ese nombre", content = @Content)
     })
     @PostMapping
-    public ResponseEntity<Categoria> guardarCategoria(@RequestBody Categoria categoria) {
+    public ResponseEntity<Categoria> guardarCategoria(@Valid @RequestBody Categoria categoria) {
         Categoria guardada = categoriaService.guardarCategoria(categoria);
 
         return ResponseEntity.created(URI.create("/api/categorias/" + guardada.getId())).body(guardada);

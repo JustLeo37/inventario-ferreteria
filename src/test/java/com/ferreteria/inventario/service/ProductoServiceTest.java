@@ -1,15 +1,12 @@
 
 package com.ferreteria.inventario.service;
 
-import com.ferreteria.inventario.dto.VentaItemRequest;
+import com.ferreteria.inventario.dto.PaginaResponse;
 import com.ferreteria.inventario.model.Categoria;
 import com.ferreteria.inventario.model.Producto;
 import com.ferreteria.inventario.repository.CategoriaRepository;
 import com.ferreteria.inventario.repository.ProductoRepository;
-import com.ferreteria.inventario.repository.VentaRepository;
 
-import com.ferreteria.inventario.dto.PaginaResponse;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -17,8 +14,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -29,25 +24,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ProductoServiceTest {
 
-    // Limpia la autenticación después de cada prueba
-    @AfterEach
-    void limpiarContextoSeguridad() {
-        SecurityContextHolder.clearContext();
-    }
-
-    // Crea el servicio con sus tres repositorios
+    // Crea el servicio con sus repositorios
     private ProductoService crearServicio(
             ProductoRepository productoRepository,
             CategoriaRepository categoriaRepository) {
 
-        VentaRepository ventaRepository =
-                Mockito.mock(VentaRepository.class);
-
-        return new ProductoService(
-                productoRepository,
-                categoriaRepository,
-                ventaRepository
-        );
+        return new ProductoService(productoRepository, categoriaRepository);
     }
 
     @Test
@@ -211,49 +193,6 @@ class ProductoServiceTest {
 
         Mockito.verify(productoRepository, Mockito.never())
                 .save(Mockito.any(Producto.class));
-    }
-
-    @Test
-    void registrarVenta_debeRechazarProductoDesactivado() {
-
-        ProductoRepository productoRepository =
-                Mockito.mock(ProductoRepository.class);
-        CategoriaRepository categoriaRepository =
-                Mockito.mock(CategoriaRepository.class);
-
-        ProductoService productoService =
-                crearServicio(productoRepository, categoriaRepository);
-
-        // Simular un usuario autenticado
-        Authentication authentication =
-                Mockito.mock(Authentication.class);
-
-        Mockito.when(authentication.isAuthenticated())
-                .thenReturn(true);
-
-        Mockito.when(authentication.getName())
-                .thenReturn("admin");
-
-        SecurityContextHolder.getContext()
-                .setAuthentication(authentication);
-
-        Producto producto = new Producto();
-        producto.setNombre("Martillo");
-        producto.setStock(10);
-        producto.setActivo(false);
-
-        Mockito.when(productoRepository.findById(5L))
-                .thenReturn(Optional.of(producto));
-
-        ResponseStatusException error = assertThrows(
-                ResponseStatusException.class,
-                () -> productoService.registrarVenta(
-                        List.of(new VentaItemRequest(5L, 1))
-                )
-        );
-
-        assertEquals(409, error.getStatusCode().value());
-        assertEquals(10, producto.getStock());
     }
 
     @Test

@@ -90,4 +90,51 @@ class ProductoControllerTest {
         assertTrue(respuesta.getHeaders().getFirst(HttpHeaders.CONTENT_DISPOSITION)
                 .startsWith("attachment; filename=\"catalogo-productos-"));
     }
+
+    // El PUT no debe borrar el texto de la categoría cuando el cuerpo lo omite
+    @Test
+    void actualizarProducto_debeConservarLaCategoriaCuandoElCuerpoLaOmite() {
+
+        // Arrange
+        ProductoService productoService =
+                Mockito.mock(ProductoService.class);
+
+        ProductoExportService productoExportService =
+                Mockito.mock(ProductoExportService.class);
+
+        ProductoController productoController =
+                new ProductoController(productoService, productoExportService);
+
+        Producto existente = new Producto();
+        existente.setId(3L);
+        existente.setNombre("Martillo de acero");
+        existente.setCategoria("Herramientas");
+        existente.setMarca("Stanley");
+        existente.setPrecio(35.5);
+        existente.setStock(20);
+
+        Mockito.when(productoService.buscarPorId(3L))
+                .thenReturn(Optional.of(existente));
+
+        Mockito.when(productoService.guardarProducto(existente))
+                .thenReturn(existente);
+
+        // El cuerpo del PUT no trae 'categoria' ni 'categoriaRelacionada'
+        Producto datos = new Producto();
+        datos.setNombre("Martillo de acero");
+        datos.setMarca("Stanley");
+        datos.setPrecio(36.0);
+        datos.setStock(18);
+
+        // Act
+        ResponseEntity<Producto> respuesta =
+                productoController.actualizarProducto(3L, datos);
+
+        // Assert: el texto de la categoría sigue intacto
+        assertEquals(200, respuesta.getStatusCode().value());
+        assertEquals("Herramientas", existente.getCategoria());
+        assertEquals(36.0, existente.getPrecio());
+
+        Mockito.verify(productoService).guardarProducto(existente);
+    }
 }

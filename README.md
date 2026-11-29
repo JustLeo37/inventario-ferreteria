@@ -23,18 +23,32 @@ No hace falta instalar Maven: el proyecto incluye `mvnw` / `mvnw.cmd`.
    CREATE DATABASE ferreteria;
    ```
 
-2. Definir la contraseña del usuario `root` de MySQL como variable de entorno (la lee `application.properties`):
+2. La configuración vive en `application.yml` con dos perfiles: **dev** (activo por defecto) y **prod**. No hay valores sensibles en el código: las credenciales llegan solo por variables de entorno.
 
-   - Windows (PowerShell):
-     ```powershell
-     $env:DB_PASSWORD="tu_clave_de_mysql"
-     ```
-   - Linux / macOS:
-     ```bash
-     export DB_PASSWORD="tu_clave_de_mysql"
-     ```
+   | Variable | Perfil | Descripción |
+   |---|---|---|
+   | `DB_PASSWORD` | dev y prod, obligatoria | Contraseña de MySQL |
+   | `DB_USERNAME` | opcional | Usuario de MySQL (por defecto `sigef_app`; por ejemplo `root`) |
+   | `DB_HOST`, `DB_PORT`, `DB_NAME` | prod, opcionales | Ubicación de la base de datos (por defecto `localhost`, `3306`, `ferreteria`) |
+   | `JWT_SECRET` | prod obligatoria, dev opcional | Clave de firma del JWT (mínimo 32 caracteres). En dev existe una clave de desarrollo |
+   | `JWT_EXPIRATION_MS` | opcional | Vigencia del token en milisegundos (por defecto 1 hora) |
+   | `CORS_ORIGINS` | opcional | Orígenes permitidos del frontend Angular, separados por coma (por defecto `http://localhost:4200`) |
 
-3. (Opcional) Cambiar la clave de firma del JWT con la variable `JWT_SECRET` (mínimo 32 caracteres). Si no se define, se usa una clave de desarrollo. El token expira en 1 hora.
+   Windows (PowerShell):
+
+   ```powershell
+   $env:DB_USERNAME="root"
+   $env:DB_PASSWORD="tu_clave_de_mysql"
+   ```
+
+   Linux / macOS:
+
+   ```bash
+   export DB_USERNAME=root
+   export DB_PASSWORD="tu_clave_de_mysql"
+   ```
+
+3. En prod las tablas no se crean solas (`ddl-auto=none`): crea antes el esquema (por ejemplo, arrancando una vez con el perfil dev) y luego pasa a prod. En prod también son obligatorias `DB_USERNAME`, `DB_PASSWORD` y `JWT_SECRET`: si falta alguna, la app no arranca.
 
 Las tablas (`categorias`, `productos`, `usuarios`, `ventas`, `detalle_venta`) las crea Hibernate automáticamente (`ddl-auto=update`).
 
@@ -46,6 +60,13 @@ Las tablas (`categorias`, `productos`, `usuarios`, `ventas`, `detalle_venta`) la
 
 # Linux / macOS
 ./mvnw spring-boot:run
+```
+
+Para correr con el perfil de producción (además de las variables de la tabla de configuración):
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE="prod"
+.\mvnw.cmd spring-boot:run
 ```
 
 La API queda en `http://localhost:8080`. Al primer arranque se crean dos usuarios de prueba:
@@ -80,6 +101,8 @@ La API queda en `http://localhost:8080`. Al primer arranque se crean dos usuario
 | `POST`, `PUT`, `DELETE` en `/api/**` (resto) | Solo ADMIN |
 
 Sin token responde **401**; con un token de rol insuficiente responde **403**.
+
+El frontend Angular consume la API por CORS: los orígenes permitidos se definen con `CORS_ORIGINS` (por defecto `http://localhost:4200`) y se aplican solo a `/api/**`. El registro (`POST /api/auth/register`) es público y siempre crea cuentas con rol USER.
 
 ## Documentación de la API (Swagger / OpenAPI 3)
 
@@ -126,6 +149,7 @@ src/main/java/com/ferreteria/inventario/
   model/        Entidades JPA
   dto/          Objetos de petición y reporte
   security/     SecurityConfig, JwtUtil, JwtAuthFilter
+  config/       CorsConfig, DataInitializer, OpenApiConfig
   exception/    GlobalExceptionHandler
 postman/        Colección de pruebas
 ```
