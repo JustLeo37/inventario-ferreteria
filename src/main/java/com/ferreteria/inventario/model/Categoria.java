@@ -38,6 +38,10 @@ public class Categoria {
         return nombre;
     }
 
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
 @OneToMany (mappedBy = "categoriaRelacionada")
 @JsonIgnore
 private List<Producto> productos = new ArrayList<>();

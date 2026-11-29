@@ -5,6 +5,8 @@ Curso: Desarrollo Web Integrado (100000ST62) – APF2, Semana 10.
 
 **Tecnologías:** Java 21, Spring Boot 4.1.1, Spring Data JPA / Hibernate, Spring Security, JWT (jjwt 0.12.6), MySQL, Maven (wrapper incluido).
 
+Otras librerías: Google Guava (validaciones), Apache Commons Lang (manejo de Strings), Apache POI (exportar a Excel) y Logback (logs en archivo).
+
 ## Requisitos
 
 - Java 21 (`java -version`)
@@ -102,10 +104,17 @@ Cada endpoint indica su descripción, el rol requerido, ejemplos de petición y 
 | GET / POST | `/api/productos` | Listar / crear productos |
 | GET / PUT / DELETE | `/api/productos/{id}` | Consultar / actualizar / eliminar |
 | GET | `/api/productos/paginado` | Paginación y orden |
+| GET | `/api/productos/exportar` | Descarga el catálogo (productos activos) en Excel (`.xlsx`) |
 | GET | `/api/productos/buscar`, `/categoria/{c}`, `/stock-bajo`, `/valor-inventario` | Consultas JPQL |
 | POST | `/api/ventas` | Registra una venta (transacción: descuenta stock o revierte todo) |
 | GET | `/api/ventas`, `/api/ventas/por-fechas` | Listado y filtro por fechas |
 | GET | `/api/ventas/reportes/mas-vendidos`, `/reportes/por-vendedor` | Reportes JPQL (ADMIN) |
+
+## Logs
+
+La aplicación registra su actividad con Logback en la consola y en el archivo `logs/ferreteria.log` (configuración en `src/main/resources/logback-spring.xml`). El archivo rota solo: se abre uno nuevo por día o al superar 10 MB, y se conservan 30 días como máximo. La carpeta `logs/` está en `.gitignore`.
+
+Para cambiar la ruta del archivo, define la propiedad `logging.file.name`.
 
 ## Estructura
 

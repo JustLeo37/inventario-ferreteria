@@ -1,0 +1,55 @@
+package com.ferreteria.inventario.service;
+
+import com.ferreteria.inventario.model.Categoria;
+import com.ferreteria.inventario.repository.CategoriaRepository;
+import com.google.common.base.Preconditions;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+// Categorías: la limpieza de textos usa Commons Lang y las validaciones Guava (Preconditions)
+@Service
+public class CategoriaService {
+
+    private static final Logger log = LoggerFactory.getLogger(CategoriaService.class);
+
+    // Hibernate crea la columna nombre como varchar(255): un texto más largo lo rechazaría la base de datos
+    private static final int LARGO_MAXIMO_NOMBRE = 255;
+
+    private final CategoriaRepository categoriaRepository;
+
+    public CategoriaService(CategoriaRepository categoriaRepository) {
+        this.categoriaRepository = categoriaRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Categoria> listarCategorias() {
+        return categoriaRepository.findAll();
+    }
+
+    @Transactional
+    public Categoria guardarCategoria(Categoria categoria) {
+
+        // Recorta los extremos y deja un solo espacio entre palabras
+        String nombre = StringUtils.normalizeSpace(categoria.getNombre());
+
+        // Si no se cumplen, Guava lanza IllegalArgumentException y GlobalExceptionHandler la responde con 400
+        Preconditions.checkArgument(StringUtils.isNotBlank(nombre), "El nombre de la categoría es obligatorio");
+        Preconditions.checkArgument(nombre.length() <= LARGO_MAXIMO_NOMBRE,
+                "El nombre debe tener como máximo %s caracteres", LARGO_MAXIMO_NOMBRE);
+
+        // Un id enviado por el cliente se ignora: siempre se crea una categoría nueva
+        categoria.setId(null);
+        categoria.setNombre(nombre);
+
+        Categoria guardada = categoriaRepository.save(categoria);
+
+        log.info("Categoría guardada: id={} nombre='{}'", guardada.getId(), guardada.getNombre());
+
+        return guardada;
+    }
+}
