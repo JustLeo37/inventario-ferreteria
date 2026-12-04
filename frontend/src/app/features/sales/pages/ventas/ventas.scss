@@ -1,0 +1,847 @@
+
+:host {
+  display: block;
+  min-height: 100%;
+  background: #f4f7fc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.sales-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 32px;
+  color: #1e293b;
+}
+
+/* ---------- ENCABEZADO ---------- */
+/* NUEVO DISEÑO: MORADO LAVANDA SUAVE */
+
+.page-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+
+  min-height: 165px;
+  padding: 28px 34px;
+  margin-bottom: 28px;
+
+  border: 1px solid #e7ddf3;
+  border-left: 4px solid #9367c9;
+  border-radius: 14px;
+
+  background: linear-gradient(
+    115deg,
+    #f5f0fb 0%,
+    #fbf9fd 55%,
+    #f2ecfa 100%
+  );
+
+  box-shadow: 0 5px 18px rgba(80, 50, 120, 0.035);
+
+  /* Ilustración decorativa de punto de venta */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+
+    top: 50%;
+    right: 175px;
+    transform: translateY(-50%);
+
+    width: 215px;
+    height: 165px;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 220'%3E%3Cg fill='none' stroke='%23865bbd' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M90 35h120v48H90z'/%3E%3Cpath d='M105 35V20h90v15'/%3E%3Cpath d='M65 83h170v100H65z'/%3E%3Cpath d='M85 108h130v48H85z'/%3E%3Cpath d='M105 132h20M150 132h20M195 132h20'/%3E%3Cpath d='M90 183v17M210 183v17'/%3E%3Cpath d='M110 20V5h80v15'/%3E%3C/g%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+
+    opacity: 0.065;
+    pointer-events: none;
+  }
+
+  > div:first-child,
+  > a {
+    position: relative;
+    z-index: 1;
+  }
+
+  > div:first-child {
+    max-width: 65%;
+  }
+
+  h1 {
+    margin: 14px 0 12px;
+    color: #19385f;
+    font-size: 30px;
+    font-weight: 750;
+    line-height: 1.25;
+  }
+
+  p {
+    margin: 0 0 9px;
+    color: #71839d;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 14px;
+  color: #8054b8;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+/* INFORMACIÓN DEL USUARIO */
+
+.user-info {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 7px;
+  padding: 6px 10px;
+
+  color: #76569f;
+  background: #f0e9fa;
+  border: 1px solid #e6d9f4;
+  border-radius: 7px;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* BOTÓN VOLVER AL DASHBOARD: SE CONSERVA AZUL */
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  min-height: 45px;
+  padding: 0 20px;
+
+  color: #ffffff !important;
+  background: #3189e8 !important;
+  border: 1px solid #3189e8 !important;
+  border-radius: 9px;
+
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: background 0.2s ease, transform 0.2s ease;
+
+  mat-icon {
+    color: #ffffff !important;
+  }
+
+  &:hover {
+    background: #2174ce !important;
+    border-color: #2174ce !important;
+    transform: translateY(-1px);
+  }
+}
+
+/* ---------- MENSAJES ---------- */
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 550;
+
+  mat-icon {
+    flex-shrink: 0;
+  }
+}
+
+.success-message {
+  color: #18794e;
+  background: #e9f8ef;
+  border: 1px solid #b8e6ca;
+}
+
+.error-message {
+  color: #b42318;
+  background: #fff0ef;
+  border: 1px solid #f4c7c3;
+}
+
+/* ---------- INDICADORES ---------- */
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 105px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e2eaf4;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(25, 55, 90, 0.04);
+
+  span {
+    display: block;
+    margin-bottom: 7px;
+    color: #718096;
+    font-size: 13px;
+  }
+
+  strong {
+    color: #203b60;
+    font-size: 22px;
+    font-weight: 750;
+  }
+}
+
+.summary-icon,
+.report-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+}
+
+.summary-icon {
+  width: 48px;
+  height: 48px;
+
+  mat-icon {
+    font-size: 25px;
+  }
+}
+
+/* NUEVO: MORADO COMO COLOR PRINCIPAL DE VENTAS */
+
+.summary-icon.blue,
+.report-icon.blue {
+  color: #8054b8;
+  background: #f0e9fa;
+}
+
+.summary-icon.green,
+.report-icon.green {
+  color: #16845a;
+  background: #e5f7ee;
+}
+
+.summary-icon.orange {
+  color: #b66b16;
+  background: #fff3df;
+}
+
+/* ---------- TARJETAS PRINCIPALES ---------- */
+
+.sale-card,
+.history-card,
+.reports-section {
+  padding: 25px;
+  margin-bottom: 25px;
+  background: #fff;
+  border: 1px solid #e2eaf4;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(25, 55, 90, 0.04);
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+
+  h2 {
+    margin: 0 0 7px;
+    color: #203b60;
+    font-size: 19px;
+    font-weight: 750;
+  }
+
+  p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+/* ETIQUETA NUEVA VENTA */
+
+.section-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+
+  color: #8054b8;
+  background: #f0e9fa;
+  border: 1px solid #e6d9f4;
+  border-radius: 20px;
+
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- SELECCIÓN DE PRODUCTOS ---------- */
+
+.product-selection {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 130px auto;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: #faf8fd;
+  border: 1px solid #e8e0f1;
+  border-radius: 10px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.quantity-field {
+  max-width: 130px;
+}
+
+.add-product-button {
+  min-height: 48px;
+  white-space: nowrap;
+}
+
+/* BOTONES PRINCIPALES DEL MÓDULO */
+
+.add-product-button,
+.register-sale-button,
+.date-filter-controls button[mat-flat-button] {
+  background: #8054b8 !important;
+  color: #ffffff !important;
+
+  &:hover {
+    background: #7045a8 !important;
+  }
+}
+
+/* ---------- CARGA ---------- */
+
+.loading-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  color: #53657c;
+  font-size: 13px;
+
+  mat-icon {
+    color: #8054b8;
+  }
+}
+
+/* ---------- CARRITO ---------- */
+
+.cart-section {
+  margin-top: 25px;
+}
+
+.cart-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+
+  h3 {
+    margin: 0;
+    color: #344c69;
+    font-size: 15px;
+    font-weight: 750;
+  }
+
+  span {
+    color: #718096;
+    font-size: 12px;
+  }
+}
+
+/* ---------- TABLAS ---------- */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #d6e0ec;
+  border-radius: 9px;
+}
+
+.sales-table,
+.detail-table,
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  th,
+  td {
+    border-right: 1px solid #dce4ef;
+  }
+
+  th:last-child,
+  td:last-child {
+    border-right: none;
+  }
+
+  th {
+    padding: 14px 16px;
+    color: #64758b;
+    background: #f2f6fb;
+    border-bottom: 1px solid #d4deeb;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 15px 16px;
+    color: #53657c;
+    border-top: 1px solid #dce4ef;
+    font-size: 13px;
+  }
+
+  tbody tr:hover {
+    background: #f8f5fc;
+  }
+}
+
+.product-name {
+  color: #203b60 !important;
+  font-weight: 650;
+}
+
+.subtotal {
+  color: #8054b8 !important;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* ---------- CONTROL DE CANTIDADES ---------- */
+
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  strong {
+    min-width: 25px;
+    color: #203b60;
+    text-align: center;
+  }
+
+  button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+
+  mat-icon {
+    color: #8054b8;
+  }
+}
+
+/* ---------- TOTAL DE VENTA ---------- */
+
+.sale-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 20px;
+  margin-top: 17px;
+
+  background: #f5f0fb;
+  border: 1px solid #e5d9f2;
+  border-radius: 10px;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  span {
+    color: #76658e;
+    font-size: 13px;
+  }
+
+  strong {
+    color: #7045a8;
+    font-size: 25px;
+    font-weight: 800;
+  }
+}
+
+.register-sale-button {
+  min-height: 46px;
+  padding: 0 20px;
+  font-weight: 650;
+}
+
+/* ---------- ESTADOS VACÍOS ---------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 28px;
+  text-align: center;
+
+  > mat-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 12px;
+    color: #a58bc8;
+    font-size: 42px;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    color: #344c69;
+    font-size: 16px;
+  }
+
+  p {
+    max-width: 420px;
+    margin: 0;
+    color: #8190a4;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+}
+
+/* ---------- FILTRO POR FECHAS ---------- */
+
+.date-filter {
+  padding: 19px;
+  margin-bottom: 22px;
+  background: #faf8fd;
+  border: 1px solid #e8e0f1;
+  border-radius: 10px;
+}
+
+.date-filter-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+  color: #344c69;
+  font-size: 13px;
+
+  mat-icon {
+    color: #8054b8;
+  }
+}
+
+.date-filter-controls {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+
+  mat-form-field {
+    width: 100%;
+  }
+
+  button {
+    min-height: 48px;
+    white-space: nowrap;
+  }
+}
+
+.filter-active {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 10px;
+  color: #8054b8;
+  background: #f0e9fa;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+/* ---------- DETALLE EXPANDIDO ---------- */
+
+.detail-expanded-row > td {
+  padding: 0 !important;
+  background: #faf8fd;
+  border-right: none !important;
+  border-top: 1px solid #e5d9f2 !important;
+}
+
+.sale-detail {
+  padding: 22px;
+
+  h3 {
+    margin: 0 0 16px;
+    color: #344c69;
+    font-size: 15px;
+  }
+}
+
+.detail-table {
+  min-width: 520px;
+
+  th {
+    background: #f1ebf8;
+  }
+}
+
+.detail-total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-top: 17px;
+  color: #53657c;
+  font-size: 13px;
+
+  strong {
+    color: #7045a8;
+    font-size: 17px;
+  }
+}
+
+/* ---------- PAGINACIÓN ---------- */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 20px;
+  color: #718096;
+  font-size: 12px;
+}
+
+.pagination-actions {
+  display: flex;
+  gap: 10px;
+
+  button {
+    white-space: nowrap;
+  }
+}
+
+/* ---------- REPORTES ---------- */
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.report-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #dce5f0;
+  border-radius: 10px;
+}
+
+.report-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+
+  h3 {
+    margin: 0 0 5px;
+    color: #344c69;
+    font-size: 15px;
+  }
+
+  p {
+    margin: 0;
+    color: #8190a4;
+    font-size: 12px;
+  }
+}
+
+.report-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+}
+
+.report-table th,
+.report-table td {
+  padding: 12px;
+  font-size: 12px;
+}
+
+.report-empty {
+  padding: 25px 15px;
+  color: #8190a4;
+  background: #f7f9fc;
+  border: 1px dashed #d6e0ec;
+  border-radius: 8px;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------- PIE DE PÁGINA ---------- */
+
+.sales-footer {
+  padding: 24px 10px;
+  color: #94a1b3;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ---------- DISEÑO RESPONSIVE ---------- */
+
+@media (max-width: 1000px) {
+  .summary-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-selection {
+    grid-template-columns: minmax(0, 1fr) 120px;
+  }
+
+  .add-product-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .date-filter-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reports-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header::before {
+    right: 150px;
+    opacity: 0.05;
+  }
+}
+
+@media (max-width: 768px) {
+  .sales-page {
+    padding: 22px 16px;
+  }
+
+  /* AJUSTE DEL NUEVO ENCABEZADO */
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 22px;
+
+    > div:first-child {
+      max-width: 100%;
+    }
+
+    &::before {
+      width: 145px;
+      height: 125px;
+      right: -20px;
+      top: 35%;
+      opacity: 0.04;
+    }
+
+    h1 {
+      font-size: 26px;
+    }
+
+    p {
+      font-size: 13px;
+    }
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .summary-cards,
+  .product-selection,
+  .date-filter-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .sale-card,
+  .history-card,
+  .reports-section {
+    padding: 18px;
+  }
+
+  .quantity-field {
+    max-width: none;
+  }
+
+  .add-product-button,
+  .register-sale-button {
+    width: 100%;
+  }
+
+  .sale-total,
+  .pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pagination-actions {
+    width: 100%;
+
+    button {
+      flex: 1;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .cart-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .date-filter,
+  .sale-detail {
+    padding: 15px;
+  }
+
+  .detail-total {
+    align-items: flex-end;
+    flex-direction: column;
+  }
+
+  .back-button {
+    width: 100%;
+  }
+}

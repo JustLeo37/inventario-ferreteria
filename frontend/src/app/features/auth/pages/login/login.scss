@@ -1,0 +1,215 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.login-page {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  min-height: 100vh;
+  background: #f5f7fb;
+}
+
+// PANEL IZQUIERDO: IDENTIDAD SIGEF
+
+.brand-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 15% 15%, #3478c9 0%, transparent 35%),
+    linear-gradient(145deg, #173b70, #102849);
+}
+
+.brand-content {
+  max-width: 440px;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+
+  mat-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 42px;
+  }
+}
+
+.brand-eyebrow,
+.welcome-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.brand-eyebrow {
+  display: block;
+  margin: 0 0 1rem;
+  color: #b9d6ff;
+  line-height: 1.5;
+}
+
+.brand-content h1 {
+  display: block;
+  margin: 0 0 1.5rem;
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: 5px;
+  line-height: 1.1;
+}
+
+.brand-description {
+  max-width: 390px;
+  color: #d5e3f5;
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.brand-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 4rem;
+  color: #c5dcf8;
+  font-size: 0.9rem;
+}
+
+// PANEL DERECHO: FORMULARIO
+
+.form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 440px;
+}
+
+.welcome-text {
+  margin-bottom: 2rem;
+
+  h2 {
+    margin: 0.5rem 0;
+    color: #1b2b43;
+    font-size: 2rem;
+    font-weight: 750;
+  }
+
+  p:last-child {
+    color: #718096;
+    line-height: 1.6;
+  }
+}
+
+.welcome-eyebrow {
+  color: #2864ad;
+}
+
+.login-card {
+  padding: 1.5rem;
+  border: 1px solid #e8edf4;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 12px 35px rgba(25, 50, 85, 0.07);
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.form-options {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.submit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 52px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.help-text {
+  margin-top: 1.75rem;
+  color: #8995a5;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+// DISEÑO RESPONSIVE
+
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-panel {
+    min-height: 300px;
+    padding: 2.5rem;
+  }
+
+  .brand-logo {
+    margin-bottom: 1.5rem;
+  }
+
+  .brand-content h1 {
+    font-size: 3.5rem;
+  }
+
+  .brand-footer {
+    margin-top: 2rem;
+  }
+
+  .form-panel {
+    padding: 3rem 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-panel {
+    min-height: 250px;
+    padding: 2rem 1.5rem;
+  }
+
+  .brand-content h1 {
+    font-size: 2.8rem;
+  }
+
+  .brand-description {
+    font-size: 0.9rem;
+  }
+
+  .form-panel {
+    padding: 2rem 1rem;
+  }
+
+  .welcome-text h2 {
+    font-size: 1.7rem;
+  }
+
+  .login-card {
+    padding: 1rem;
+  }
+}
