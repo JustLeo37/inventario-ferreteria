@@ -1,0 +1,241 @@
+
+<div class="dashboard-layout">
+
+  <!-- MENÚ LATERAL -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+
+      <div>
+        <h2>SIGEF</h2>
+        <span>Gestión de Ferretería</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <span class="section-title">MENÚ PRINCIPAL</span>
+
+      <nav class="navigation">
+        <div class="nav-item active">
+          <mat-icon>dashboard</mat-icon>
+          <span>Dashboard</span>
+        </div>
+
+        <a
+          class="nav-item"
+          routerLink="/productos"
+          routerLinkActive="active">
+          <mat-icon>inventory</mat-icon>
+          <span>Productos</span>
+        </a>
+
+        <a
+          class="nav-item"
+          routerLink="/categorias"
+          routerLinkActive="active">
+          <mat-icon>category</mat-icon>
+          <span>Categorías</span>
+        </a>
+
+        <a
+          class="nav-item"
+          routerLink="/ventas"
+          routerLinkActive="active">
+          <mat-icon>point_of_sale</mat-icon>
+          <span>Ventas</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <mat-icon>verified_user</mat-icon>
+      <span>Sistema seguro</span>
+    </div>
+
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-content">
+
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+
+      <div class="breadcrumb">
+        <span>Inicio</span>
+        <mat-icon>chevron_right</mat-icon>
+        <strong>Dashboard</strong>
+      </div>
+
+      <div class="user-area">
+        <div class="user-info">
+          <strong>{{ username }}</strong>
+          <span>{{ rol }}</span>
+        </div>
+
+        <div class="user-avatar">
+          <mat-icon>person</mat-icon>
+        </div>
+
+        <button
+          mat-icon-button
+          aria-label="Cerrar sesión"
+          title="Cerrar sesión"
+          (click)="cerrarSesion()">
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
+
+    </header>
+
+    <!-- BIENVENIDA -->
+    <section class="welcome-section">
+      <div>
+        <span class="eyebrow">PANEL DE CONTROL</span>
+        <h1>¡Bienvenido, {{ username }}!</h1>
+        <p>
+          Aquí podrás administrar y supervisar las operaciones
+          de tu ferretería.
+        </p>
+      </div>
+    </section>
+
+    <!-- INDICADORES CONECTADOS AL BACKEND -->
+    <section class="stats-section">
+
+      <!-- PRODUCTOS -->
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <mat-icon>inventory_2</mat-icon>
+        </div>
+        <div>
+          <span>Productos registrados</span>
+          <h2>
+            {{ cargandoIndicadores ? '...' : (totalProductos ?? '—') }}
+          </h2>
+          <small>
+            {{ totalProductos !== null ? 'Productos activos' : 'No disponible' }}
+          </small>
+        </div>
+      </div>
+
+      <!-- VENTAS -->
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <mat-icon>point_of_sale</mat-icon>
+        </div>
+        <div>
+          <span>Ventas realizadas</span>
+          <h2>
+            {{ cargandoIndicadores ? '...' : (totalVentas ?? '—') }}
+          </h2>
+          <small>
+            {{ totalVentas !== null ? 'Ventas registradas' : 'No disponible' }}
+          </small>
+        </div>
+      </div>
+
+      <!-- CATEGORÍAS -->
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <mat-icon>category</mat-icon>
+        </div>
+        <div>
+          <span>Categorías</span>
+          <h2>
+            {{ cargandoIndicadores ? '...' : (totalCategorias ?? '—') }}
+          </h2>
+          <small>
+            {{ totalCategorias !== null ? 'Categorías registradas' : 'No disponible' }}
+          </small>
+        </div>
+      </div>
+
+      <!-- ALERTAS DE INVENTARIO -->
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <mat-icon>warning_amber</mat-icon>
+        </div>
+        <div>
+          <span>Alertas de inventario</span>
+          <h2>
+            {{ cargandoIndicadores ? '...' : (alertasInventario ?? '—') }}
+          </h2>
+          <small>
+            {{ alertasInventario !== null ? 'Productos con stock bajo' : 'No disponible' }}
+          </small>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- CONTENIDO INFERIOR -->
+    <section class="bottom-section">
+
+      <div class="content-card">
+        <div class="card-heading">
+          <div>
+            <h3>Resumen del sistema</h3>
+            <p>Estado general de los módulos de SIGEF</p>
+          </div>
+          <mat-icon>analytics</mat-icon>
+        </div>
+
+        <div class="empty-state">
+          <mat-icon>
+            {{ errorIndicadores ? 'info' : 'monitoring' }}
+          </mat-icon>
+
+          <h3>
+            {{ cargandoIndicadores
+              ? 'Consultando información'
+              : errorIndicadores
+                ? 'Información parcial'
+                : 'Indicadores conectados' }}
+          </h3>
+
+          <p>
+            {{ errorIndicadores
+              ? 'Algunos datos no pudieron obtenerse del servidor. Comprueba que el backend esté funcionando.'
+              : 'Los indicadores del Dashboard se consultan directamente desde la base de datos de SIGEF.' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="content-card account-card">
+        <div class="card-heading">
+          <div>
+            <h3>Mi cuenta</h3>
+            <p>Información de tu sesión actual</p>
+          </div>
+          <mat-icon>account_circle</mat-icon>
+        </div>
+
+        <div class="account-detail">
+          <span>Usuario</span>
+          <strong>{{ username }}</strong>
+        </div>
+
+        <div class="account-detail">
+          <span>Rol asignado</span>
+          <strong>{{ rol }}</strong>
+        </div>
+
+        <div class="account-detail">
+          <span>Estado</span>
+          <strong class="status-active">Sesión iniciada</strong>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+      SIGEF · Sistema de Gestión de Inventario para Ferretería
+    </footer>
+
+  </main>
+
+</div>
+ 

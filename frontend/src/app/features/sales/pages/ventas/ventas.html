@@ -1,0 +1,728 @@
+
+<div class="sales-page">
+
+  <!-- ENCABEZADO -->
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">GESTIÓN DE INVENTARIO</span>
+      <h1>Ventas</h1>
+      <p>Registra ventas, consulta el historial y revisa los resultados.</p>
+      <span class="user-info">
+        Usuario: {{ username }} · Rol: {{ rol }}
+      </span>
+    </div>
+
+    <a
+      mat-stroked-button
+      routerLink="/dashboard"
+      class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+      Volver al Dashboard
+    </a>
+  </header>
+
+  <!-- MENSAJES GENERALES -->
+  @if (mensaje) {
+    <div class="message success-message">
+      <mat-icon>check_circle</mat-icon>
+      {{ mensaje }}
+    </div>
+  }
+
+  @if (error) {
+    <div class="message error-message">
+      <mat-icon>error_outline</mat-icon>
+      {{ error }}
+    </div>
+  }
+
+  <!-- INDICADORES -->
+  <section class="summary-cards">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+      <div>
+        <span>Productos disponibles</span>
+        <strong>{{ productos.length }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">
+        <mat-icon>receipt_long</mat-icon>
+      </div>
+      <div>
+        <span>Ventas registradas</span>
+        <strong>{{ totalElementos }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">
+        <mat-icon>shopping_cart</mat-icon>
+      </div>
+      <div>
+        <span>Total de venta actual</span>
+        <strong>S/ {{ totalVenta | number:'1.2-2' }}</strong>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- REGISTRO DE VENTA -->
+  <section class="sale-card">
+
+    <div class="section-heading">
+      <div>
+        <h2>Registrar nueva venta</h2>
+        <p>Selecciona los productos y las cantidades que deseas vender.</p>
+      </div>
+
+      <span class="section-badge">
+        <mat-icon>point_of_sale</mat-icon>
+        Nueva venta
+      </span>
+    </div>
+
+    <!-- ERRORES DE PRODUCTOS -->
+    @if (errorProductos) {
+      <div class="message error-message">
+        <mat-icon>error_outline</mat-icon>
+        {{ errorProductos }}
+      </div>
+    }
+
+    <!-- SELECCIÓN DE PRODUCTOS -->
+    <div class="product-selection">
+
+      <mat-form-field appearance="outline" class="product-select">
+        <mat-label>Seleccionar producto</mat-label>
+
+        <mat-select
+          [(ngModel)]="productoSeleccionadoId"
+          name="productoSeleccionadoId"
+          [disabled]="cargandoProductos || productos.length === 0">
+
+          @for (producto of productos; track producto.id) {
+            @if (producto.id !== undefined) {
+              <mat-option [value]="producto.id">
+                {{ producto.nombre }}
+                — {{ producto.marca }}
+                | S/ {{ producto.precio | number:'1.2-2' }}
+                | Stock: {{ producto.stock }}
+              </mat-option>
+            }
+          }
+
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="quantity-field">
+        <mat-label>Cantidad</mat-label>
+        <input
+          matInput
+          type="number"
+          min="1"
+          step="1"
+          [(ngModel)]="cantidadSeleccionada"
+          name="cantidadSeleccionada">
+      </mat-form-field>
+
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        class="add-product-button"
+        (click)="agregarProducto()"
+        [disabled]="cargandoProductos || productos.length === 0">
+        <mat-icon>add_shopping_cart</mat-icon>
+        Agregar producto
+      </button>
+
+    </div>
+
+    @if (cargandoProductos) {
+      <div class="loading-message">
+        <mat-icon>hourglass_top</mat-icon>
+        Cargando productos del inventario...
+      </div>
+    }
+
+    @if (!cargandoProductos && productos.length === 0) {
+      <div class="empty-state">
+        <mat-icon>inventory_2</mat-icon>
+        <h3>No hay productos disponibles</h3>
+        <p>No existen productos activos para registrar una venta.</p>
+      </div>
+    }
+
+    <!-- CARRITO -->
+    <div class="cart-section">
+
+      <div class="cart-heading">
+        <h3>Productos de la venta</h3>
+        <span>{{ itemsVenta.length }} productos agregados</span>
+      </div>
+
+      @if (itemsVenta.length > 0) {
+
+        <div class="table-container">
+          <table class="sales-table">
+
+            <thead>
+              <tr>
+                <th>PRODUCTO</th>
+                <th>MARCA</th>
+                <th>PRECIO UNITARIO</th>
+                <th>CANTIDAD</th>
+                <th>SUBTOTAL</th>
+                <th>ACCIÓN</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (item of itemsVenta; track item.productoId) {
+                <tr>
+                  <td class="product-name">
+                    {{ item.nombre }}
+                  </td>
+
+                  <td>{{ item.marca }}</td>
+
+                  <td>
+                    S/ {{ item.precio | number:'1.2-2' }}
+                  </td>
+
+                  <td>
+                    <div class="quantity-controls">
+
+                      <button
+                        mat-icon-button
+                        type="button"
+                        aria-label="Disminuir cantidad"
+                        [disabled]="item.cantidad <= 1"
+                        (click)="disminuirCantidad(item)">
+                        <mat-icon>remove</mat-icon>
+                      </button>
+
+                      <strong>{{ item.cantidad }}</strong>
+
+                      <button
+                        mat-icon-button
+                        type="button"
+                        aria-label="Aumentar cantidad"
+                        [disabled]="item.cantidad >= item.stockDisponible"
+                        (click)="incrementarCantidad(item)">
+                        <mat-icon>add</mat-icon>
+                      </button>
+
+                    </div>
+                  </td>
+
+                  <td class="subtotal">
+                    S/ {{ item.subtotal | number:'1.2-2' }}
+                  </td>
+
+                  <td>
+                    <button
+                      mat-icon-button
+                      type="button"
+                      color="warn"
+                      aria-label="Quitar producto"
+                      (click)="quitarProducto(item.productoId)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+
+          </table>
+        </div>
+
+        <!-- TOTAL -->
+        <div class="sale-total">
+          <div>
+            <span>Total a pagar</span>
+            <strong>S/ {{ totalVenta | number:'1.2-2' }}</strong>
+          </div>
+
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            class="register-sale-button"
+            (click)="registrarVenta()"
+            [disabled]="guardandoVenta || itemsVenta.length === 0">
+            <mat-icon>check_circle</mat-icon>
+            {{ guardandoVenta ? 'Registrando venta...' : 'Confirmar venta' }}
+          </button>
+        </div>
+
+      } @else {
+        <div class="empty-state cart-empty">
+          <mat-icon>shopping_cart</mat-icon>
+          <h3>La venta está vacía</h3>
+          <p>Agrega productos para comenzar a registrar una venta.</p>
+        </div>
+      }
+
+    </div>
+
+  </section>
+
+  <!-- HISTORIAL DE VENTAS -->
+  <section class="history-card">
+
+    <div class="section-heading">
+      <div>
+        <h2>Historial de ventas</h2>
+        <p>Consulta las ventas registradas y sus respectivos detalles.</p>
+      </div>
+
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="cargarVentas(0)"
+        [disabled]="cargandoVentas">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+
+    <!-- FILTRO POR FECHAS -->
+    <div class="date-filter">
+
+      <div class="date-filter-heading">
+        <mat-icon>calendar_month</mat-icon>
+        <strong>Filtrar ventas por fecha</strong>
+      </div>
+
+      <div class="date-filter-controls">
+
+        <mat-form-field appearance="outline">
+          <mat-label>Desde</mat-label>
+          <input
+            matInput
+            type="date"
+            [(ngModel)]="fechaDesde"
+            name="fechaDesde">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Hasta</mat-label>
+          <input
+            matInput
+            type="date"
+            [(ngModel)]="fechaHasta"
+            name="fechaHasta">
+        </mat-form-field>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          (click)="buscarPorFechas()"
+          [disabled]="cargandoVentas">
+          <mat-icon>search</mat-icon>
+          Buscar
+        </button>
+
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="limpiarFiltroFechas()"
+          [disabled]="cargandoVentas">
+          <mat-icon>filter_alt_off</mat-icon>
+          Limpiar
+        </button>
+
+      </div>
+
+      @if (filtroFechasActivo) {
+        <span class="filter-active">
+          Mostrando resultados del período seleccionado.
+        </span>
+      }
+
+    </div>
+
+    @if (errorVentas) {
+      <div class="message error-message">
+        <mat-icon>error_outline</mat-icon>
+        {{ errorVentas }}
+      </div>
+    }
+
+    @if (cargandoVentas) {
+      <div class="loading-message">
+        <mat-icon>hourglass_top</mat-icon>
+        Cargando historial de ventas...
+      </div>
+    }
+
+    @if (!cargandoVentas && !errorVentas && ventas.length > 0) {
+
+      <div class="table-container">
+        <table class="sales-table">
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>FECHA</th>
+              <th>VENDEDOR</th>
+
+              <!-- NUEVO: COLUMNA DE PRODUCTOS -->
+              <th>PRODUCTOS</th>
+
+              <th>TOTAL</th>
+              <th>DETALLE</th>
+
+              <!-- NUEVO: ACCIONES SOLO PARA ADMIN -->
+              @if (rol === 'ADMIN') {
+                <th>ACCIONES</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (venta of ventas; track venta.id) {
+
+              <tr>
+                <td>#{{ venta.id }}</td>
+
+                <td>
+                  {{ venta.fecha | date:'dd/MM/yyyy HH:mm' }}
+                </td>
+
+                <td>{{ venta.vendedor }}</td>
+
+                <!-- NUEVO: NOMBRES Y CANTIDADES DE PRODUCTOS -->
+                <td class="product-name">
+                  @for (detalle of venta.detalles; track $index) {
+                    <span>
+                      {{ detalle.producto }} ({{ detalle.cantidad }})
+                    </span>
+
+                    @if (!$last) {
+                      <span>, </span>
+                    }
+                  }
+                </td>
+
+                <td class="subtotal">
+                  S/ {{ venta.total | number:'1.2-2' }}
+                </td>
+
+                <td>
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="detail-button"
+                    (click)="mostrarDetalle(venta)">
+                    <mat-icon>
+                      {{ ventaSeleccionadaId === venta.id
+                        ? 'expand_less'
+                        : 'visibility' }}
+                    </mat-icon>
+
+                    {{ ventaSeleccionadaId === venta.id
+                      ? 'Ocultar'
+                      : 'Ver detalle' }}
+                  </button>
+                </td>
+
+                <!-- NUEVO: BOTÓN PARA ELIMINAR VENTA -->
+                @if (rol === 'ADMIN') {
+                  <td>
+                    <button
+                      mat-icon-button
+                      color="warn"
+                      type="button"
+                      aria-label="Eliminar venta"
+                      title="Eliminar venta"
+                      [disabled]="cargandoVentas"
+                      (click)="eliminarVenta(venta)">
+                      <mat-icon>remove</mat-icon>
+                    </button>
+                  </td>
+                }
+
+              </tr>
+
+              <!-- DETALLE DE LA VENTA -->
+              @if (ventaSeleccionadaId === venta.id) {
+
+                <tr class="detail-expanded-row">
+
+                  <!-- NUEVO: COLSPAN DINÁMICO SEGÚN EL ROL -->
+                  <td [attr.colspan]="rol === 'ADMIN' ? 7 : 6">
+
+                    <div class="sale-detail">
+
+                      <h3>
+                        Detalle de la venta #{{ venta.id }}
+                      </h3>
+
+                      <div class="table-container">
+                        <table class="detail-table">
+
+                          <thead>
+                            <tr>
+                              <th>PRODUCTO</th>
+                              <th>CANTIDAD</th>
+                              <th>PRECIO UNITARIO</th>
+                              <th>SUBTOTAL</th>
+                            </tr>
+                          </thead>
+
+                          <tbody>
+                            @for (
+                              detalle of venta.detalles;
+                              track $index
+                            ) {
+                              <tr>
+                                <td>{{ detalle.producto }}</td>
+                                <td>{{ detalle.cantidad }}</td>
+                                <td>
+                                  S/ {{ detalle.precioUnitario | number:'1.2-2' }}
+                                </td>
+                                <td>
+                                  S/ {{ detalle.subtotal | number:'1.2-2' }}
+                                </td>
+                              </tr>
+                            }
+                          </tbody>
+
+                        </table>
+                      </div>
+
+                      <div class="detail-total">
+                        Total de la venta:
+                        <strong>
+                          S/ {{ venta.total | number:'1.2-2' }}
+                        </strong>
+                      </div>
+
+                    </div>
+
+                  </td>
+                </tr>
+
+              }
+
+            }
+          </tbody>
+
+        </table>
+      </div>
+
+      <!-- PAGINACIÓN -->
+      @if (!filtroFechasActivo && totalPaginas > 1) {
+
+        <div class="pagination">
+
+          <span>
+            Página {{ paginaActual + 1 }} de {{ totalPaginas }}
+            · {{ totalElementos }} ventas
+          </span>
+
+          <div class="pagination-actions">
+
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="cambiarPagina(paginaActual - 1)"
+              [disabled]="paginaActual === 0 || cargandoVentas">
+              <mat-icon>chevron_left</mat-icon>
+              Anterior
+            </button>
+
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="cambiarPagina(paginaActual + 1)"
+              [disabled]="paginaActual + 1 >= totalPaginas || cargandoVentas">
+              Siguiente
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+
+          </div>
+
+        </div>
+
+      }
+
+    }
+
+    @if (!cargandoVentas && !errorVentas && ventas.length === 0) {
+
+      <div class="empty-state">
+        <mat-icon>receipt_long</mat-icon>
+        <h3>No hay ventas registradas</h3>
+        <p>
+          Todavía no existen ventas para mostrar en el historial.
+        </p>
+      </div>
+
+    }
+
+  </section>
+
+  <!-- REPORTES EXCLUSIVOS DEL ADMIN -->
+  @if (rol === 'ADMIN') {
+
+    <section class="reports-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Reportes de ventas</h2>
+          <p>Indicadores y resultados de las operaciones comerciales.</p>
+        </div>
+
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="cargarReportes()"
+          [disabled]="cargandoReportes">
+          <mat-icon>refresh</mat-icon>
+          Actualizar reportes
+        </button>
+      </div>
+
+      @if (cargandoReportes) {
+        <div class="loading-message">
+          <mat-icon>hourglass_top</mat-icon>
+          Cargando reportes...
+        </div>
+      }
+
+      @if (errorReportes) {
+        <div class="message error-message">
+          <mat-icon>error_outline</mat-icon>
+          {{ errorReportes }}
+        </div>
+      }
+
+      @if (!cargandoReportes && !errorReportes) {
+
+        <div class="reports-grid">
+
+          <!-- PRODUCTOS MÁS VENDIDOS -->
+          <article class="report-card">
+
+            <div class="report-heading">
+              <div class="report-icon blue">
+                <mat-icon>trending_up</mat-icon>
+              </div>
+
+              <div>
+                <h3>Productos más vendidos</h3>
+                <p>Ranking de los cinco productos principales.</p>
+              </div>
+            </div>
+
+            @if (productosMasVendidos.length > 0) {
+
+              <div class="table-container">
+                <table class="report-table">
+
+                  <thead>
+                    <tr>
+                      <th>PRODUCTO</th>
+                      <th>UNIDADES VENDIDAS</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (
+                      producto of productosMasVendidos;
+                      track producto.producto
+                    ) {
+                      <tr>
+                        <td>{{ producto.producto }}</td>
+                        <td>{{ producto.cantidadVendida }}</td>
+                      </tr>
+                    }
+                  </tbody>
+
+                </table>
+              </div>
+
+            } @else {
+              <div class="report-empty">
+                No hay información de productos vendidos.
+              </div>
+            }
+
+          </article>
+
+          <!-- VENTAS POR VENDEDOR -->
+          <article class="report-card">
+
+            <div class="report-heading">
+              <div class="report-icon green">
+                <mat-icon>groups</mat-icon>
+              </div>
+
+              <div>
+                <h3>Ventas por vendedor</h3>
+                <p>Resumen de las ventas realizadas por usuario.</p>
+              </div>
+            </div>
+
+            @if (ventasPorVendedor.length > 0) {
+
+              <div class="table-container">
+                <table class="report-table">
+
+                  <thead>
+                    <tr>
+                      <th>VENDEDOR</th>
+                      <th>CANTIDAD</th>
+                      <th>TOTAL VENDIDO</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @for (
+                      vendedor of ventasPorVendedor;
+                      track vendedor.vendedor
+                    ) {
+                      <tr>
+                        <td>{{ vendedor.vendedor }}</td>
+                        <td>{{ vendedor.cantidadVentas }}</td>
+                        <td>
+                          S/ {{ vendedor.totalVendido | number:'1.2-2' }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+
+                </table>
+              </div>
+
+            } @else {
+              <div class="report-empty">
+                No hay información de ventas por vendedor.
+              </div>
+            }
+
+          </article>
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="sales-footer">
+    SIGEF · Sistema de Gestión de Inventario para Ferretería
+  </footer>
+
+</div>
