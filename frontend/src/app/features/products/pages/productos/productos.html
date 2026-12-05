@@ -1,0 +1,400 @@
+
+<div class="products-page">
+
+  <!-- ENCABEZADO -->
+<header class="page-header">
+
+  <div>
+    <span class="eyebrow">GESTIÓN DE INVENTARIO</span>
+    <h1>Productos</h1>
+    <p>Administra y consulta los productos de tu ferretería.</p>
+  </div>
+
+  <div class="header-actions">
+
+    <a
+      mat-stroked-button
+      routerLink="/dashboard"
+      class="back-button">
+
+      <mat-icon>arrow_back</mat-icon>
+      Volver al Dashboard
+
+    </a>
+
+    @if (rol === 'ADMIN') {
+      <button
+        mat-flat-button
+        color="primary"
+        (click)="nuevoProducto()">
+
+        <mat-icon>add</mat-icon>
+        Nuevo producto
+
+      </button>
+    }
+  </div>
+</header>
+
+  <!-- MENSAJES -->
+  @if (mensaje) {
+    <div class="message success-message">
+      <mat-icon>check_circle</mat-icon>
+      {{ mensaje }}
+    </div>
+  }
+
+  @if (error) {
+    <div class="message error-message">
+      <mat-icon>error_outline</mat-icon>
+      {{ error }}
+    </div>
+  }
+
+  <!-- INDICADORES -->
+  <section class="summary-cards">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+      <div>
+        <span>Total de productos</span>
+        <strong>{{ productos.length }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">
+        <mat-icon>category</mat-icon>
+      </div>
+      <div>
+        <span>Categorías registradas</span>
+        <strong>{{ categorias.length }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">
+        <mat-icon>filter_list</mat-icon>
+      </div>
+      <div>
+        <span>Productos encontrados</span>
+        <strong>{{ productosFiltrados.length }}</strong>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- BUSCADOR Y FILTROS -->
+  <section class="toolbar">
+
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Buscar producto</mat-label>
+      <input
+        matInput
+        placeholder="Escribe el nombre..."
+        (input)="actualizarBusqueda($event)">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="category-field">
+      <mat-label>Filtrar por categoría</mat-label>
+
+      <select
+        matNativeControl
+        (change)="cambiarCategoria($event)">
+
+        <option value="">Todas las categorías</option>
+
+        @for (categoria of categorias; track categoria.id) {
+          <option [value]="categoria.id">
+            {{ categoria.nombre }}
+          </option>
+        }
+
+      </select>
+    </mat-form-field>
+
+    <button
+      mat-stroked-button
+      class="refresh-button"
+      (click)="cargarProductos()">
+
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+
+  </section>
+
+  <!-- FORMULARIO DE PRODUCTO -->
+  @if (mostrarFormulario) {
+
+    <section class="product-form-card">
+
+      <div class="form-heading">
+        <div>
+          <h2>
+            {{ productoEnEdicionId !== null
+              ? 'Editar producto'
+              : 'Registrar nuevo producto' }}
+          </h2>
+
+          <p>Completa los datos del producto.</p>
+        </div>
+
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Cerrar formulario"
+          (click)="cancelarFormulario()">
+
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="formulario" (ngSubmit)="guardarProducto()">
+
+        <div class="form-grid">
+
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre del producto</mat-label>
+            <input
+              matInput
+              formControlName="nombre"
+              placeholder="Ej. Martillo de acero">
+
+            @if (formulario.controls.nombre.touched &&
+                 formulario.controls.nombre.invalid) {
+              <mat-error>El nombre es obligatorio.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Marca</mat-label>
+            <input
+              matInput
+              formControlName="marca"
+              placeholder="Ej. Stanley">
+
+            @if (formulario.controls.marca.touched &&
+                 formulario.controls.marca.invalid) {
+              <mat-error>La marca es obligatoria.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Precio (S/)</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              step="0.01"
+              formControlName="precio">
+
+            @if (formulario.controls.precio.touched &&
+                 formulario.controls.precio.invalid) {
+              <mat-error>Ingresa un precio válido.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Stock disponible</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              step="1"
+              formControlName="stock">
+
+            @if (formulario.controls.stock.touched &&
+                 formulario.controls.stock.invalid) {
+              <mat-error>Ingresa un stock válido.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Categoría</mat-label>
+
+            <select matNativeControl formControlName="categoriaId">
+              <option [value]="0" disabled>
+                Selecciona una categoría
+              </option>
+
+              @for (categoria of categorias; track categoria.id) {
+                <option [value]="categoria.id">
+                  {{ categoria.nombre }}
+                </option>
+              }
+            </select>
+
+            @if (formulario.controls.categoriaId.touched &&
+                 formulario.controls.categoriaId.invalid) {
+              <mat-error>Selecciona una categoría.</mat-error>
+            }
+          </mat-form-field>
+
+        </div>
+
+        <div class="form-actions">
+          <button
+            mat-button
+            type="button"
+            (click)="cancelarFormulario()">
+            Cancelar
+          </button>
+
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit">
+
+            <mat-icon>save</mat-icon>
+
+            {{ productoEnEdicionId !== null
+              ? 'Guardar cambios'
+              : 'Registrar producto' }}
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- TABLA DE PRODUCTOS -->
+  <section class="table-card">
+
+    <div class="table-heading">
+      <div>
+        <h2>Inventario de productos</h2>
+        <p>Listado de productos registrados en el sistema.</p>
+      </div>
+
+      <span class="product-count">
+        {{ productosFiltrados.length }} registros
+      </span>
+    </div>
+
+    @if (cargando) {
+      <div class="empty-state">
+        <mat-icon>hourglass_top</mat-icon>
+        <p>Cargando productos...</p>
+      </div>
+    }
+
+    @if (!cargando && productosFiltrados.length > 0) {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>PRODUCTO</th>
+              <th>MARCA</th>
+              <th>CATEGORÍA</th>
+              <th>PRECIO</th>
+              <th>STOCK</th>
+              <th>ESTADO</th>
+
+              @if (rol === 'ADMIN') {
+                <th>ACCIONES</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (producto of productosFiltrados; track producto.id) {
+
+              <tr>
+                <td>#{{ producto.id }}</td>
+
+                <td class="product-name">
+                  {{ producto.nombre }}
+                </td>
+
+                <td>{{ producto.marca }}</td>
+
+                <td>{{ obtenerCategoria(producto) }}</td>
+
+                <td class="price">
+                  S/ {{ producto.precio.toFixed(2) }}
+                </td>
+
+                <td>
+                  <span
+                    class="stock-badge"
+                    [class.low-stock]="producto.stock <= 5">
+
+                    {{ producto.stock }} unidades
+                  </span>
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.inactive]="producto.activo === false">
+
+                    {{ producto.activo === false
+                      ? 'Inactivo'
+                      : 'Activo' }}
+                  </span>
+                </td>
+
+                @if (rol === 'ADMIN') {
+                  <td class="actions">
+
+                    <button
+                      mat-icon-button
+                      color="primary"
+                      title="Editar producto"
+                      aria-label="Editar producto"
+                      (click)="editarProducto(producto)">
+
+                      <mat-icon>edit</mat-icon>
+                    </button>
+
+                    <button
+                      mat-icon-button
+                      color="warn"
+                      title="Desactivar producto"
+                      aria-label="Desactivar producto"
+                      (click)="desactivarProducto(producto)">
+
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+
+                  </td>
+                }
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+    }
+
+    @if (!cargando && productosFiltrados.length === 0) {
+      <div class="empty-state">
+        <mat-icon>inventory_2</mat-icon>
+        <h3>No se encontraron productos</h3>
+        <p>
+          No hay productos que coincidan con la búsqueda
+          o todavía no existen registros en el inventario.
+        </p>
+      </div>
+    }
+
+  </section>
+
+  <footer class="products-footer">
+    SIGEF · Sistema de Gestión de Inventario para Ferretería
+  </footer>
+
+</div>

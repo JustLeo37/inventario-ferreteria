@@ -1,0 +1,124 @@
+
+<div class="login-page">
+
+  <!-- Panel de identidad de SIGEF -->
+  <section class="brand-panel">
+    <div class="brand-content">
+
+      <div class="brand-logo">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+
+      <p class="brand-eyebrow">SISTEMA DE GESTIÓN</p>
+      <h1>SIGEF</h1>
+
+      <p class="brand-description">
+        Gestiona tu inventario, controla tus productos
+        y administra tus ventas desde un solo lugar.
+      </p>
+
+      <div class="brand-footer">
+        <mat-icon>verified_user</mat-icon>
+        <span>Gestión eficiente y segura</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Panel del formulario -->
+  <section class="form-panel">
+    <div class="login-container">
+
+      <div class="welcome-text">
+        <p class="welcome-eyebrow">BIENVENIDO</p>
+        <h2>Inicia sesión</h2>
+        <p>Ingresa tus credenciales para continuar.</p>
+      </div>
+
+      <mat-card class="login-card">
+        <mat-card-content>
+
+          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+            <!-- Nombre de usuario -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nombre de usuario</mat-label>
+              <mat-icon matPrefix>person</mat-icon>
+
+              <input
+                matInput
+                type="text"
+                placeholder="Ingresa tu usuario"
+                formControlName="username"
+                autocomplete="username">
+
+              @if (loginForm.controls.username.hasError('required')
+                  && loginForm.controls.username.touched) {
+                <mat-error>El nombre de usuario es obligatorio.</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Contraseña -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Contraseña</mat-label>
+              <mat-icon matPrefix>lock_outline</mat-icon>
+
+              <input
+                matInput
+                [type]="showPassword ? 'text' : 'password'"
+                placeholder="Ingresa tu contraseña"
+                formControlName="password"
+                autocomplete="current-password">
+
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                <mat-icon>
+                  {{ showPassword ? 'visibility_off' : 'visibility' }}
+                </mat-icon>
+              </button>
+
+              @if (loginForm.controls.password.hasError('required')
+                  && loginForm.controls.password.touched) {
+                <mat-error>La contraseña es obligatoria.</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- Recordar sesión -->
+            <div class="form-options">
+              <mat-checkbox formControlName="remember">
+                Recordar sesión
+              </mat-checkbox>
+            </div>
+
+            <!-- Botón de ingreso -->
+            <button
+              mat-flat-button
+              type="submit"
+              class="submit-button">
+              Ingresar
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+
+            @if (mensaje) {
+              <p class="login-message" role="status">
+                {{ mensaje }}
+              </p>
+            }
+
+          </form>
+
+        </mat-card-content>
+      </mat-card>
+
+      <p class="help-text">
+        ¿Problemas para ingresar? Contacta con el administrador del sistema.
+      </p>
+
+    </div>
+  </section>
+
+</div>

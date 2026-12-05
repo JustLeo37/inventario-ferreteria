@@ -1,0 +1,452 @@
+
+<div class="categories-page">
+
+  <!-- ENCABEZADO -->
+  <header class="page-header">
+
+    <div>
+      <span class="eyebrow">GESTIÓN DE INVENTARIO</span>
+      <h1>Categorías</h1>
+      <p>Organiza y consulta las categorías de tus productos.</p>
+    </div>
+
+    <div class="header-actions">
+
+      <a
+        mat-stroked-button
+        routerLink="/dashboard"
+        class="back-button">
+
+        <mat-icon>arrow_back</mat-icon>
+        Volver al Dashboard
+
+      </a>
+
+      @if (rol === 'ADMIN') {
+        <button
+          mat-flat-button
+          color="primary"
+          (click)="nuevaCategoria()">
+
+          <mat-icon>add</mat-icon>
+          Nueva categoría
+
+        </button>
+      }
+
+    </div>
+
+  </header>
+
+  <!-- MENSAJES -->
+  @if (mensaje) {
+    <div class="message success-message">
+      <mat-icon>check_circle</mat-icon>
+      {{ mensaje }}
+    </div>
+  }
+
+  @if (error) {
+    <div class="message error-message">
+      <mat-icon>error_outline</mat-icon>
+      {{ error }}
+    </div>
+  }
+
+  <!-- INDICADORES -->
+  <section class="summary-cards">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">
+        <mat-icon>category</mat-icon>
+      </div>
+
+      <div>
+        <span>Total de categorías</span>
+        <strong>{{ categorias.length }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+
+      <div>
+        <span>Estado del catálogo</span>
+        <strong>Disponible</strong>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- FORMULARIO DE REGISTRO Y EDICIÓN -->
+  @if (mostrarFormulario && rol === 'ADMIN') {
+
+    <section class="category-form-card">
+
+      <div class="form-heading">
+
+        <div>
+          <h2>
+            {{ categoriaEnEdicionId !== null
+              ? 'Editar categoría'
+              : 'Registrar nueva categoría' }}
+          </h2>
+
+          <p>
+            {{ categoriaEnEdicionId !== null
+              ? 'Modifica el nombre de la categoría.'
+              : 'Introduce el nombre de la categoría.' }}
+          </p>
+        </div>
+
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Cerrar formulario"
+          (click)="cancelarFormulario()">
+
+          <mat-icon>close</mat-icon>
+
+        </button>
+
+      </div>
+
+      <form
+        [formGroup]="formulario"
+        (ngSubmit)="guardarCategoria()">
+
+        <div class="form-grid">
+
+          <mat-form-field appearance="outline">
+
+            <mat-label>Nombre de la categoría</mat-label>
+
+            <input
+              matInput
+              formControlName="nombre"
+              placeholder="Ej. Herramientas">
+
+            @if (
+              formulario.controls.nombre.touched &&
+              formulario.controls.nombre.invalid
+            ) {
+              <mat-error>
+                El nombre de la categoría es obligatorio.
+              </mat-error>
+            }
+
+          </mat-form-field>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            mat-button
+            type="button"
+            (click)="cancelarFormulario()">
+
+            Cancelar
+
+          </button>
+
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="guardando">
+
+            <mat-icon>save</mat-icon>
+
+            {{ guardando
+              ? 'Guardando...'
+              : categoriaEnEdicionId !== null
+                ? 'Guardar cambios'
+                : 'Registrar categoría' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  }
+
+  <!-- LISTADO DE CATEGORÍAS -->
+  <section class="table-card">
+
+    <div class="table-heading">
+
+      <div>
+        <h2>Listado de categorías</h2>
+        <p>Selecciona una categoría para consultar sus productos.</p>
+      </div>
+
+      <span class="category-count">
+        {{ categorias.length }} registros
+      </span>
+
+    </div>
+
+    @if (cargando) {
+
+      <div class="empty-state">
+        <mat-icon>hourglass_top</mat-icon>
+        <p>Cargando categorías...</p>
+      </div>
+
+    }
+
+    @if (!cargando && categorias.length > 0) {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>CATEGORÍA</th>
+              <th>ESTADO</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (categoria of categorias; track categoria.id) {
+
+              <tr>
+
+                <td>#{{ categoria.id }}</td>
+
+                <!-- NOMBRE CLICABLE -->
+                <td class="category-name">
+
+                  <button
+                    type="button"
+                    class="category-trigger"
+                    [attr.aria-expanded]="categoriaSeleccionadaId === categoria.id"
+                    (click)="mostrarProductosCategoria(categoria)">
+
+                    <mat-icon>folder</mat-icon>
+
+                    <span>{{ categoria.nombre }}</span>
+
+                    <mat-icon class="expand-icon">
+                      {{ categoriaSeleccionadaId === categoria.id
+                        ? 'expand_less'
+                        : 'expand_more' }}
+                    </mat-icon>
+
+                  </button>
+
+                </td>
+
+                <td>
+                  <span class="status-badge">
+                    Activa
+                  </span>
+                </td>
+
+                <!-- ACCIONES EXCLUSIVAS DEL ADMIN -->
+                <td class="category-actions">
+
+                  @if (rol === 'ADMIN') {
+
+                    <button
+                      mat-icon-button
+                      type="button"
+                      aria-label="Editar categoría"
+                      (click)="editarCategoria(categoria)">
+
+                      <mat-icon>edit</mat-icon>
+
+                    </button>
+
+                    <button
+                      mat-icon-button
+                      type="button"
+                      aria-label="Eliminar categoría"
+                      (click)="confirmarEliminarCategoria(categoria)">
+
+                      <mat-icon>delete</mat-icon>
+
+                    </button>
+
+                  }
+
+                </td>
+
+              </tr>
+
+              <!-- PRODUCTOS DE LA CATEGORÍA -->
+              @if (categoriaSeleccionadaId === categoria.id) {
+
+                <tr class="products-expanded-row">
+
+                  <td colspan="4">
+
+                    <section class="category-products">
+
+                      <!-- ENCABEZADO: SOLO SI HAY CONTENIDO, CARGA O ERROR -->
+                      @if (
+                        cargandoProductos ||
+                        errorProductos ||
+                        productosCategoria.length > 0
+                      ) {
+                        <div class="products-heading">
+
+                          <div>
+                            <h3>Productos de {{ categoria.nombre }}</h3>
+                            <p>Productos activos registrados en esta categoría.</p>
+                          </div>
+
+                          <button
+                            mat-icon-button
+                            type="button"
+                            aria-label="Cerrar productos"
+                            (click)="cerrarProductosCategoria()">
+
+                            <mat-icon>close</mat-icon>
+
+                          </button>
+
+                        </div>
+                      }
+
+                      <!-- CARGANDO -->
+                      @if (cargandoProductos) {
+
+                        <div class="products-message">
+                          <mat-icon>hourglass_top</mat-icon>
+                          Cargando productos...
+                        </div>
+
+                      }
+
+                      <!-- ERROR -->
+                      @if (errorProductos) {
+
+                        <div class="products-message error-message">
+                          <mat-icon>error_outline</mat-icon>
+                          {{ errorProductos }}
+                        </div>
+
+                      }
+
+                      <!-- TABLA DE PRODUCTOS -->
+                      @if (
+                        !cargandoProductos &&
+                        !errorProductos &&
+                        productosCategoria.length > 0
+                      ) {
+
+                        <div class="products-table-container">
+
+                          <table class="products-table">
+
+                            <thead>
+                              <tr>
+                                <th>ID</th>
+                                <th>PRODUCTO</th>
+                                <th>MARCA</th>
+                                <th>PRECIO</th>
+                                <th>STOCK</th>
+                              </tr>
+                            </thead>
+
+                            <tbody>
+
+                              @for (
+                                producto of productosCategoria;
+                                track producto.id
+                              ) {
+
+                                <tr>
+                                  <td>#{{ producto.id }}</td>
+                                  <td>{{ producto.nombre }}</td>
+                                  <td>{{ producto.marca }}</td>
+                                  <td>{{ producto.precio | number:'1.2-2' }}</td>
+                                  <td>{{ producto.stock }}</td>
+                                </tr>
+
+                              }
+
+                            </tbody>
+
+                          </table>
+
+                        </div>
+
+                      }
+
+                      <!-- CATEGORÍA SIN PRODUCTOS -->
+                      @if (
+                        !cargandoProductos &&
+                        !errorProductos &&
+                        productosCategoria.length === 0
+                      ) {
+
+                        <div class="products-empty-state">
+
+                          <h3>No hay productos en esta categoría</h3>
+
+                          <p>
+                            Actualmente no existen productos activos registrados
+                            en esta categoría.
+                          </p>
+
+                        </div>
+
+                      }
+
+                    </section>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    @if (!cargando && categorias.length === 0) {
+
+      <div class="empty-state">
+
+        <mat-icon>category</mat-icon>
+
+        <h3>No hay categorías registradas</h3>
+
+        <p>
+          Todavía no existen categorías en el inventario.
+          @if (rol === 'ADMIN') {
+            Puedes comenzar registrando una nueva.
+          }
+        </p>
+
+      </div>
+
+    }
+
+  </section>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="categories-footer">
+    SIGEF · Sistema de Gestión de Inventario para Ferretería
+  </footer>
+
+</div>
