@@ -15,13 +15,17 @@ No hace falta instalar Maven: el proyecto incluye `mvnw` / `mvnw.cmd`.
 
 ## Configuración
 
-1. Crear la base de datos vacía:
+1. Crear la base de datos `ferreteria` y el usuario `sigef_app` (cambiar antes la clave dentro del script):
 
-   ```sql
-   CREATE DATABASE ferreteria;
+   ```bash
+   mysql -u root -p < database/scripts/01_crear_base_datos.sql
+   mysql -u sigef_app -p ferreteria < database/scripts/02_esquema.sql
+   mysql -u sigef_app -p ferreteria < database/scripts/03_datos_iniciales.sql   # opcional: datos de ejemplo
    ```
 
-2. Definir la contraseña del usuario `root` de MySQL como variable de entorno (la lee `application.properties`):
+   El detalle de cada script, el diagrama entidad-relación y el diccionario de datos están en [`database/README.md`](database/README.md).
+
+2. Definir la clave del usuario de MySQL como variable de entorno (la lee `application.properties`; el usuario por defecto es `sigef_app` y se cambia con `DB_USERNAME`):
 
    - Windows (PowerShell):
      ```powershell
@@ -34,7 +38,7 @@ No hace falta instalar Maven: el proyecto incluye `mvnw` / `mvnw.cmd`.
 
 3. (Opcional) Cambiar la clave de firma del JWT con la variable `JWT_SECRET` (mínimo 32 caracteres). Si no se define, se usa una clave de desarrollo. El token expira en 1 hora.
 
-Las tablas (`categorias`, `productos`, `usuarios`, `ventas`, `detalle_venta`) las crea Hibernate automáticamente (`ddl-auto=update`).
+Si la base ya existía y sus tablas las creó Hibernate al arrancar la API (`ddl-auto=update`), no hace falta borrarla: `database/scripts/05_migrar_bd_existente.sql` le agrega las restricciones que faltan (ver `database/README.md`, sección 1).
 
 ## Ejecución
 
@@ -107,6 +111,16 @@ Cada endpoint indica su descripción, el rol requerido, ejemplos de petición y 
 | GET | `/api/ventas`, `/api/ventas/por-fechas` | Listado y filtro por fechas |
 | GET | `/api/ventas/reportes/mas-vendidos`, `/reportes/por-vendedor` | Reportes JPQL (ADMIN) |
 
+## Base de datos: respaldo, restauración e integridad
+
+| Tarea | Windows (PowerShell) | Linux / macOS |
+|---|---|---|
+| Respaldo | `.\database\backup\respaldo.ps1` | `./database/backup/respaldo.sh` |
+| Restauración | `.\database\backup\restaurar.ps1` | `./database/backup/restaurar.sh` |
+| Verificar integridad | `cmd /c "mysql -u sigef_app -p -t ferreteria < database\scripts\04_verificar_integridad.sql"` | `mysql -u sigef_app -p -t ferreteria < database/scripts/04_verificar_integridad.sql` |
+
+Documentación completa (tablas, columnas, relaciones, restricciones, diagrama ER y política de respaldos): [`database/README.md`](database/README.md).
+
 ## Estructura
 
 ```
@@ -119,4 +133,5 @@ src/main/java/com/ferreteria/inventario/
   security/     SecurityConfig, JwtUtil, JwtAuthFilter
   exception/    GlobalExceptionHandler
 postman/        Colección de pruebas
+database/       Scripts SQL, respaldos y documentación de la base de datos
 ```

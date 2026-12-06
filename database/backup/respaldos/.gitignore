@@ -1,0 +1,6 @@
+# Los respaldos generados no se suben al repositorio.
+# Solo se versiona el respaldo de la entrega final, en entrega/.
+*
+!.gitignore
+!entrega/
+!entrega/**
