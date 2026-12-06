@@ -1,20 +1,28 @@
 package com.ferreteria.inventario.controller;
 
 import com.ferreteria.inventario.dto.PaginaResponse;
-import com.ferreteria.inventario.dto.VentaItemRequest;
 import com.ferreteria.inventario.model.Producto;
+import com.ferreteria.inventario.service.ProductoExportService;
 import com.ferreteria.inventario.service.ProductoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -36,10 +44,18 @@ public class ProductoController {
               "categoriaRelacionada": { "id": 1 }
             }""";
 
-    private final ProductoService productoService;
+    private static final String TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-    public ProductoController(ProductoService productoService) {
+    // %s se reemplaza por la fecha y hora de la exportación
+    private static final String NOMBRE_ARCHIVO = "catalogo-productos-%s.xlsx";
+
+    private final ProductoService productoService;
+    private final ProductoExportService productoExportService;
+
+    public ProductoController(ProductoService productoService,
+                              ProductoExportService productoExportService) {
         this.productoService = productoService;
+        this.productoExportService = productoExportService;
     }
 
     @Operation(summary = "Listar productos", description = "Devuelve todos los productos. Roles: ADMIN, USER.")
@@ -64,8 +80,12 @@ public class ProductoController {
 
     // ---- Endpoints que usan las consultas JPQL ----
 
-    @Operation(summary = "Buscar productos por nombre", description = "Búsqueda parcial por nombre (JPQL). Roles: ADMIN, USER.")
-    @ApiResponse(responseCode = "200", description = "Productos encontrados")
+    @Operation(summary = "Buscar productos por nombre",
+            description = "Búsqueda parcial por nombre (JPQL). Roles: ADMIN, USER. Un texto vacío responde 400.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Productos encontrados"),
+            @ApiResponse(responseCode = "400", description = "Texto de búsqueda vacío", content = @Content)
+    })
     @GetMapping("/buscar")
     public List<Producto> buscarPorNombre(
             @Parameter(description = "Texto a buscar en el nombre", example = "martillo")
@@ -101,20 +121,31 @@ public class ProductoController {
         return Map.of("valorTotal", productoService.valorTotalInventario());
     }
 
-    // ---- Proceso transaccional ----
+    // ---- Exportación a Excel ----
 
-    @Operation(summary = "Registrar venta (versión anterior)", deprecated = true,
-            description = "Se mantiene por compatibilidad. Use POST /api/ventas, que además guarda el historial de la venta. Roles: ADMIN, USER.")
+    @Operation(summary = "Exportar catálogo a Excel",
+            description = "Descarga un archivo .xlsx con los productos activos, su precio, stock y valor en stock. "
+                    + "Roles: ADMIN, USER.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Venta registrada y stock descontado"),
-            @ApiResponse(responseCode = "400", description = "Venta vacía o cantidad inválida", content = @Content),
-            @ApiResponse(responseCode = "404", description = "No existe alguno de los productos", content = @Content),
-            @ApiResponse(responseCode = "409", description = "Stock insuficiente: no se descuenta nada (rollback)", content = @Content)
+            @ApiResponse(responseCode = "200", description = "Archivo Excel",
+                    content = @Content(mediaType = TIPO_XLSX,
+                            schema = @Schema(type = "string", format = "binary"))),
+            @ApiResponse(responseCode = "401", description = "Sin token, o token inválido/expirado", content = @Content),
+            @ApiResponse(responseCode = "403", description = "El rol del usuario no tiene permiso para esta operación", content = @Content)
     })
-    @PostMapping("/venta")
-    public Map<String, Object> registrarVenta(@RequestBody List<VentaItemRequest> items) {
-        double total = productoService.registrarVenta(items);
-        return Map.of("mensaje", "Venta registrada correctamente", "total", total);
+    @GetMapping("/exportar")
+    public ResponseEntity<byte[]> exportarCatalogo() {
+
+        byte[] archivo = productoExportService.exportarCatalogo();
+
+        String nombreArchivo = String.format(NOMBRE_ARCHIVO,
+                DateFormatUtils.format(new Date(), "yyyyMMdd-HHmmss"));
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(TIPO_XLSX))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(nombreArchivo, StandardCharsets.UTF_8).build().toString())
+                .body(archivo);
     }
 
     // ---- CRUD ----
@@ -146,7 +177,8 @@ public class ProductoController {
         return productoService.guardarProducto(producto);
     }
 
-    @Operation(summary = "Actualizar producto", description = "Rol: ADMIN.")
+    @Operation(summary = "Actualizar producto",
+            description = "Rol: ADMIN. Si se omite 'categoria', se conserva el texto actual.")
     @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Datos actualizados del producto",
             content = @Content(mediaType = "application/json",
                     examples = @ExampleObject(value = EJEMPLO_PRODUCTO)))
@@ -164,7 +196,10 @@ public class ProductoController {
                 .map(productoExistente -> {
 
                     productoExistente.setNombre(producto.getNombre());
-                    productoExistente.setCategoria(producto.getCategoria());
+                    // La categoría solo se cambia si el cuerpo la trae; si se omite, se conserva la actual
+                    if (StringUtils.isNotBlank(producto.getCategoria())) {
+                        productoExistente.setCategoria(producto.getCategoria());
+                    }
                     productoExistente.setMarca(producto.getMarca());
                     productoExistente.setPrecio(producto.getPrecio());
                     productoExistente.setStock(producto.getStock());

@@ -34,7 +34,7 @@ export interface ValorInventario {
 export class ProductosService {
 
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/productos';
+  private readonly apiUrl = 'https://inventario-ferreteria-j8gf.onrender.com/api/productos';
 
   // Listar todos los productos.
   listarProductos(): Observable<Producto[]> {
