@@ -1,3 +1,4 @@
+
 package com.ferreteria.inventario.security;
 
 import com.ferreteria.inventario.exception.GlobalExceptionHandler;
@@ -14,7 +15,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SeguridadYExcepcionesTest {
 
-    private static final String CLAVE_SECRETA_PRUEBA = "clave-secreta-de-prueba-con-mas-de-32-caracteres-123456";
+    private static final String CLAVE_SECRETA_PRUEBA =
+            "clave-secreta-de-prueba-con-mas-de-32-caracteres-123456";
     private static final long EXPIRACION_MS = 3_600_000L;
 
     private JwtUtil jwtUtil;
@@ -49,15 +51,21 @@ class SeguridadYExcepcionesTest {
     @Test
     void rechazarTokenExpirado() {
         JwtUtil jwtExpirado = new JwtUtil(CLAVE_SECRETA_PRUEBA, -1000L);
-        String tokenVencido = jwtExpirado.generarToken("admin@ferreteria.com", "ADMIN");
+        String tokenVencido = jwtExpirado.generarToken(
+                "admin@ferreteria.com", "ADMIN"
+        );
 
         assertFalse(jwtExpirado.esValido(tokenVencido));
     }
 
     @Test
     void manejarError401NoAutorizado() {
-        ResponseStatusException ex = new ResponseStatusException(HttpStatus.UNAUTHORIZED, "No autorizado");
-        ResponseEntity> response = exceptionHandler.manejarResponseStatus(ex);
+        ResponseStatusException ex = new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED, "No autorizado"
+        );
+
+        ResponseEntity<Map<String, Object>> response =
+                exceptionHandler.manejarResponseStatus(ex);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -66,8 +74,12 @@ class SeguridadYExcepcionesTest {
 
     @Test
     void manejarError403AccesoDenegado() {
-        ResponseStatusException ex = new ResponseStatusException(HttpStatus.FORBIDDEN, "Acceso denegado para rol USER");
-        ResponseEntity> response = exceptionHandler.manejarResponseStatus(ex);
+        ResponseStatusException ex = new ResponseStatusException(
+                HttpStatus.FORBIDDEN, "Acceso denegado para rol USER"
+        );
+
+        ResponseEntity<Map<String, Object>> response =
+                exceptionHandler.manejarResponseStatus(ex);
 
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -76,8 +88,12 @@ class SeguridadYExcepcionesTest {
 
     @Test
     void manejarError404RecursoNoEncontrado() {
-        ResponseStatusException ex = new ResponseStatusException(HttpStatus.NOT_FOUND, "Recurso no encontrado");
-        ResponseEntity> response = exceptionHandler.manejarResponseStatus(ex);
+        ResponseStatusException ex = new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Recurso no encontrado"
+        );
+
+        ResponseEntity<Map<String, Object>> response =
+                exceptionHandler.manejarResponseStatus(ex);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -86,8 +102,11 @@ class SeguridadYExcepcionesTest {
 
     @Test
     void manejarError409ConflictoDeDatos() {
-        DataIntegrityViolationException ex = new DataIntegrityViolationException("Registro duplicado");
-        ResponseEntity> response = exceptionHandler.manejarIntegridad(ex);
+        DataIntegrityViolationException ex =
+                new DataIntegrityViolationException("Registro duplicado");
+
+        ResponseEntity<Map<String, Object>> response =
+                exceptionHandler.manejarIntegridad(ex);
 
         assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
         assertNotNull(response.getBody());
