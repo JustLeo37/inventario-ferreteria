@@ -13,6 +13,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -33,6 +35,8 @@ import java.util.Map;
 @Tag(name = "1. Autenticación", description = "Login y registro de usuarios. Endpoints públicos (no requieren token).")
 @SecurityRequirements() // quita el candado: estos endpoints son públicos
 public class AuthController {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
@@ -83,6 +87,7 @@ public class AuthController {
                     "expiraEnMs", jwtUtil.getExpirationMs());
 
         } catch (AuthenticationException e) {
+            log.warn("Login fallido para el usuario '{}'", request.username());
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
         }
     }
@@ -102,6 +107,8 @@ public class AuthController {
         Usuario nuevo = new Usuario(request.username(),
                 passwordEncoder.encode(request.password()), "USER");
         usuarioRepository.save(nuevo);
+
+        log.info("Usuario registrado: '{}'", nuevo.getUsername());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Map.of("mensaje", "Usuario registrado correctamente", "username", nuevo.getUsername()));

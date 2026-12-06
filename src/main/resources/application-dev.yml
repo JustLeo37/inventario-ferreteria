@@ -1,23 +1,20 @@
-server:
-  port: 8080
-
+# Perfil de desarrollo: base de datos local y SQL visible.
+# Las credenciales llegan solo por variables de entorno; aquí no hay valores sensibles.
 spring:
-  application:
-    name: ferreteria
   datasource:
-    url: jdbc:mysql://localhost:3306/ferreteria?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-    username: root
-    password: tu_password_local
+    url: "jdbc:mysql://localhost:3306/ferreteria?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+    username: ${DB_USERNAME:sigef_app}
+    password: ${DB_PASSWORD}   # obligatoria: sin ella la app no arranca
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: update         # crea y actualiza las tablas al arrancar (solo desarrollo)
     show-sql: true
     properties:
       hibernate:
         format_sql: true
-    database-platform: org.hibernate.dialect.MySQLDialect
 
 jwt:
-  secret: ferreteria-clave-secreta-de-desarrollo-2026-cambiar
-  expiration-ms: 3600000
+  # Clave de desarrollo, pública a propósito: NO es la de producción. En prod se pasa con JWT_SECRET.
+  secret: ${JWT_SECRET:ferreteria-clave-secreta-de-desarrollo-2026-cambiar}
+  expiration-ms: ${JWT_EXPIRATION_MS:3600000}

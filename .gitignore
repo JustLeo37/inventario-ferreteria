@@ -35,3 +35,6 @@ build/
 application-local.yml
 .env
 *.env
+
+### Logs de la aplicación (Logback) ###
+logs/

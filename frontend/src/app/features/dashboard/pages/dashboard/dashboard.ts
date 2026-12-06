@@ -41,7 +41,7 @@ export class Dashboard implements OnInit {
   // NUEVO: permite actualizar la vista después de las consultas HTTP.
   private readonly cdr = inject(ChangeDetectorRef);
 
-  private readonly apiUrl = 'http://localhost:8080/api';
+  private readonly apiUrl = 'https://inventario-ferreteria-j8gf.onrender.com/api';
 
   username = 'Usuario';
   rol = 'USER';

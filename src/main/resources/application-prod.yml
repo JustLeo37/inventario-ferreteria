@@ -1,20 +1,17 @@
-server:
-  port: ${PORT:8080}
-
+# Perfil de producción: credenciales y clave JWT obligatorias por variables de entorno.
+# Si falta una de ellas la aplicación no arranca: falla rápido en lugar de usar un valor inseguro.
 spring:
-  application:
-    name: ferreteria
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
+    url: "jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:ferreteria}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+    username: ${DB_USERNAME}   # obligatoria
+    password: ${DB_PASSWORD}   # obligatoria
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
-      ddl-auto: validate
+      # El esquema se gestiona fuera de la app: se crea con el perfil dev o con un script SQL.
+      ddl-auto: none
     show-sql: false
-    database-platform: org.hibernate.dialect.MySQLDialect
 
 jwt:
-  secret: ${JWT_SECRET}
-  expiration-ms: 3600000
+  secret: ${JWT_SECRET}       # obligatoria, mínimo 32 caracteres
+  expiration-ms: ${JWT_EXPIRATION_MS:3600000}
