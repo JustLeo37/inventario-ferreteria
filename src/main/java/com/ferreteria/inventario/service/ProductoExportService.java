@@ -1,9 +1,9 @@
+
 package com.ferreteria.inventario.service;
 
 import com.ferreteria.inventario.model.Categoria;
 import com.ferreteria.inventario.model.Producto;
 import com.ferreteria.inventario.repository.ProductoRepository;
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.IndexedColors;
@@ -61,7 +61,8 @@ public class ProductoExportService {
         Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
 
         log.info("Catálogo exportado a Excel por '{}': {} productos",
-                autenticacion != null ? autenticacion.getName() : "desconocido", productos.size());
+                autenticacion != null ? autenticacion.getName() : "desconocido",
+                productos.size());
 
         return archivo;
     }
@@ -89,8 +90,13 @@ public class ProductoExportService {
 
                 XSSFRow fila = hoja.createRow(numeroFila++);
 
-                double precio = ObjectUtils.defaultIfNull(producto.getPrecio(), 0.0);
-                int stock = ObjectUtils.defaultIfNull(producto.getStock(), 0);
+                // CAMBIO: reemplazo de ObjectUtils.defaultIfNull()
+                // por comprobaciones nativas de Java para evitar advertencias.
+                double precio = producto.getPrecio() != null
+                        ? producto.getPrecio() : 0.0;
+
+                int stock = producto.getStock() != null
+                        ? producto.getStock() : 0;
 
                 fila.createCell(0).setCellValue(producto.getId());
                 fila.createCell(1).setCellValue(StringUtils.defaultString(producto.getNombre()));
@@ -117,14 +123,20 @@ public class ProductoExportService {
             return salida.toByteArray();
 
         } catch (IOException e) {
-            throw new UncheckedIOException("No se pudo generar el archivo Excel del catálogo", e);
+            throw new UncheckedIOException(
+                    "No se pudo generar el archivo Excel del catálogo", e
+            );
         }
     }
 
-    // Prefiere el nombre de la categoría relacionada; si el producto no tiene, usa el texto suelto o una celda vacía
+    // Prefiere el nombre de la categoría relacionada;
+    // si no existe, usa el texto suelto o una celda vacía.
     private static String nombreCategoria(Producto producto) {
         Categoria categoria = producto.getCategoriaRelacionada();
-        String nombre = categoria != null ? categoria.getNombre() : producto.getCategoria();
+        String nombre = categoria != null
+                ? categoria.getNombre()
+                : producto.getCategoria();
+
         return StringUtils.defaultString(nombre);
     }
 
@@ -143,6 +155,7 @@ public class ProductoExportService {
     private static XSSFCellStyle estiloMoneda(XSSFWorkbook libro) {
         XSSFCellStyle estilo = libro.createCellStyle();
         estilo.setDataFormat(libro.createDataFormat().getFormat("#,##0.00"));
+
         return estilo;
     }
 }
