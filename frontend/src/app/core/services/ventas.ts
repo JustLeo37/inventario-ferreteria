@@ -54,7 +54,7 @@ export interface VentasPorVendedor {
 export class VentasService {
 
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/ventas';
+  private readonly apiUrl = 'https://inventario-ferreteria-j8gf.onrender.com/api/ventas';
 
   // Registrar una venta.
   registrarVenta(

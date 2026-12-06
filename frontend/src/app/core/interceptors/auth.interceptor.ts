@@ -8,7 +8,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  const apiUrl = 'http://localhost:8080/api/';
+  const apiUrl = 'https://inventario-ferreteria-j8gf.onrender.com/api/';
 
   // No modificar solicitudes que no pertenezcan a nuestra API.
   if (!req.url.startsWith(apiUrl)) {

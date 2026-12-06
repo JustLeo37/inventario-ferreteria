@@ -1,5 +1,6 @@
 package com.ferreteria.inventario.security;
 
+import com.google.common.base.Preconditions;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -20,9 +21,8 @@ public class JwtUtil {
     public JwtUtil(@Value("${jwt.secret}") String secret,
                    @Value("${jwt.expiration-ms}") long expirationMs) {
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
-        if (bytes.length < 32) {
-            throw new IllegalStateException("jwt.secret debe tener al menos 32 caracteres");
-        }
+        // Guava lanza IllegalStateException si la condición no se cumple
+        Preconditions.checkState(bytes.length >= 32, "jwt.secret debe tener al menos 32 caracteres");
         this.key = Keys.hmacShaKeyFor(bytes);
         this.expirationMs = expirationMs;
     }

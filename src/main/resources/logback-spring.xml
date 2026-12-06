@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Configuración de Logback: consola + archivo con rotación.
+
+    Se llama logback-spring.xml (y no logback.xml) a propósito: así Spring Boot lo carga él
+    y se pueden usar etiquetas propias como <springProperty>.
+-->
+<configuration>
+
+    <!-- Ruta del archivo de log. Se puede cambiar con la propiedad logging.file.name sin tocar este XML -->
+    <springProperty scope="context" name="ARCHIVO_LOG" source="logging.file.name" defaultValue="logs/ferreteria.log"/>
+
+    <property name="PATRON"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{40} - %msg%n"/>
+
+    <appender name="CONSOLA" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${PATRON}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Archivo con rotación: uno nuevo por día o al superar 10 MB -->
+    <appender name="ARCHIVO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${ARCHIVO_LOG}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- %d = fecha del archivo, %i = número de archivo dentro del mismo día -->
+            <fileNamePattern>${ARCHIVO_LOG}.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>200MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <!-- %replace evita que un dato enviado por el usuario (por ejemplo un salto de línea) parta una línea del log -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{40} - %replace(%msg){'[\r\n]', ' '}%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLA"/>
+        <appender-ref ref="ARCHIVO"/>
+    </root>
+
+</configuration>

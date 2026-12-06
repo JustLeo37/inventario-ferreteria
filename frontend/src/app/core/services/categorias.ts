@@ -26,7 +26,7 @@ export interface ProductoCategoria {
 export class CategoriasService {
 
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/categorias';
+  private readonly apiUrl = 'https://inventario-ferreteria-j8gf.onrender.com/api/categorias';
 
   // Obtener todas las categorías.
   listarCategorias(): Observable<Categoria[]> {
