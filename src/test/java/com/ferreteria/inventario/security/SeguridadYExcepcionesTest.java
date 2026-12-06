@@ -1,68 +1,96 @@
 package com.ferreteria.inventario.security;
 
 import com.ferreteria.inventario.exception.GlobalExceptionHandler;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
-import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class SeguridadYExcepcionesTest {
 
-    private final JwtUtil jwtUtil = new JwtUtil();
-    private final GlobalExceptionHandler exceptionHandler = new GlobalExceptionHandler();
+    private static final String CLAVE_SECRETA_PRUEBA = "clave-secreta-de-prueba-con-mas-de-32-caracteres-123456";
+    private static final long EXPIRACION_MS = 3_600_000L;
+
+    private JwtUtil jwtUtil;
+    private GlobalExceptionHandler exceptionHandler;
+
+    @BeforeEach
+    void setUp() {
+        jwtUtil = new JwtUtil(CLAVE_SECRETA_PRUEBA, EXPIRACION_MS);
+        exceptionHandler = new GlobalExceptionHandler();
+    }
 
     @Test
     void generarYValidarTokenJwtCorrectamente() {
         String username = "admin@ferreteria.com";
-        String token = jwtUtil.generateToken(username);
+        String token = jwtUtil.generarToken(username, "ADMIN");
 
         assertNotNull(token);
-        assertEquals(username, jwtUtil.extractUsername(token));
-        assertTrue(jwtUtil.validateToken(token, username));
+        assertTrue(jwtUtil.esValido(token));
+        assertEquals(username, jwtUtil.obtenerUsername(token));
+        assertEquals(EXPIRACION_MS, jwtUtil.getExpirationMs());
     }
 
     @Test
-    void rechazarTokenJwtConUsuarioIncorrecto() {
-        String token = jwtUtil.generateToken("admin@ferreteria.com");
+    void rechazarTokenJwtInvalidoOAlterado() {
+        String token = jwtUtil.generarToken("user@ferreteria.com", "USER");
+        String tokenAlterado = token + "manipulado";
 
-        assertFalse(jwtUtil.validateToken(token, "otro_usuario@ferreteria.com"));
+        assertFalse(jwtUtil.esValido(tokenAlterado));
+        assertFalse(jwtUtil.esValido("token.invalido.aqui"));
     }
 
     @Test
-    void manejarError401CredencialesInvalidas() {
-        BadCredentialsException ex = new BadCredentialsException("Credenciales incorrectas");
-        ResponseEntity> response = exceptionHandler.handleBadCredentials(ex);
+    void rechazarTokenExpirado() {
+        JwtUtil jwtExpirado = new JwtUtil(CLAVE_SECRETA_PRUEBA, -1000L);
+        String tokenVencido = jwtExpirado.generarToken("admin@ferreteria.com", "ADMIN");
+
+        assertFalse(jwtExpirado.esValido(tokenVencido));
+    }
+
+    @Test
+    void manejarError401NoAutorizado() {
+        ResponseStatusException ex = new ResponseStatusException(HttpStatus.UNAUTHORIZED, "No autorizado");
+        ResponseEntity> response = exceptionHandler.manejarResponseStatus(ex);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(401, response.getBody().get("status"));
     }
 
     @Test
     void manejarError403AccesoDenegado() {
-        AccessDeniedException ex = new AccessDeniedException("Acceso denegado para rol USER");
-        ResponseEntity> response = exceptionHandler.handleAccessDenied(ex);
+        ResponseStatusException ex = new ResponseStatusException(HttpStatus.FORBIDDEN, "Acceso denegado para rol USER");
+        ResponseEntity> response = exceptionHandler.manejarResponseStatus(ex);
 
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(403, response.getBody().get("status"));
     }
 
     @Test
     void manejarError404RecursoNoEncontrado() {
-        NoSuchElementException ex = new NoSuchElementException("Producto no encontrado");
-        ResponseEntity> response = exceptionHandler.handleNotFound(ex);
+        ResponseStatusException ex = new ResponseStatusException(HttpStatus.NOT_FOUND, "Recurso no encontrado");
+        ResponseEntity> response = exceptionHandler.manejarResponseStatus(ex);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(404, response.getBody().get("status"));
     }
 
     @Test
     void manejarError409ConflictoDeDatos() {
-        IllegalStateException ex = new IllegalStateException("Conflicto: recurso duplicado o stock insuficiente");
-        ResponseEntity> response = exceptionHandler.handleConflict(ex);
+        DataIntegrityViolationException ex = new DataIntegrityViolationException("Registro duplicado");
+        ResponseEntity> response = exceptionHandler.manejarIntegridad(ex);
 
         assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(409, response.getBody().get("status"));
     }
 }
