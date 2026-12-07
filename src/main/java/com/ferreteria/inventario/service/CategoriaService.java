@@ -8,6 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -52,4 +54,29 @@ public class CategoriaService {
 
         return guardada;
     }
+
+    @Transactional(readOnly = true)
+public Categoria obtenerCategoria(Long id) {
+    return categoriaRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "La categoría no existe"));
+}
+
+@Transactional
+public Categoria actualizarCategoria(Long id, Categoria categoria) {
+    Categoria existente = obtenerCategoria(id);
+
+    String nombre = StringUtils.normalizeSpace(categoria.getNombre());
+
+    Preconditions.checkArgument(StringUtils.isNotBlank(nombre), "El nombre de la categoría es obligatorio");
+    Preconditions.checkArgument(nombre.length() <= LARGO_MAXIMO_NOMBRE,
+            "El nombre debe tener como máximo %s caracteres", LARGO_MAXIMO_NOMBRE);
+
+    existente.setNombre(nombre);
+
+    Categoria actualizada = categoriaRepository.save(existente);
+
+    log.info("Categoría actualizada: id={} nombre='{}'", actualizada.getId(), actualizada.getNombre());
+
+    return actualizada;
+}
 }
