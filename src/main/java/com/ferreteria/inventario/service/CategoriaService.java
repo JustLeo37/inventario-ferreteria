@@ -1,14 +1,16 @@
 package com.ferreteria.inventario.service;
 
 import com.ferreteria.inventario.model.Categoria;
+import com.ferreteria.inventario.model.Producto;
 import com.ferreteria.inventario.repository.CategoriaRepository;
+import com.ferreteria.inventario.repository.ProductoRepository;
 import com.google.common.base.Preconditions;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -23,14 +25,23 @@ public class CategoriaService {
     private static final int LARGO_MAXIMO_NOMBRE = 255;
 
     private final CategoriaRepository categoriaRepository;
+    private final ProductoRepository productoRepository;
 
-    public CategoriaService(CategoriaRepository categoriaRepository) {
+    public CategoriaService(CategoriaRepository categoriaRepository,
+                            ProductoRepository productoRepository) {
         this.categoriaRepository = categoriaRepository;
+        this.productoRepository = productoRepository;
     }
 
     @Transactional(readOnly = true)
     public List<Categoria> listarCategorias() {
         return categoriaRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Categoria obtenerCategoria(Long id) {
+        return categoriaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "La categoría no existe"));
     }
 
     @Transactional
@@ -55,28 +66,42 @@ public class CategoriaService {
         return guardada;
     }
 
+    @Transactional
+    public Categoria actualizarCategoria(Long id, Categoria categoria) {
+        Categoria existente = obtenerCategoria(id);
+
+        String nombre = StringUtils.normalizeSpace(categoria.getNombre());
+
+        Preconditions.checkArgument(StringUtils.isNotBlank(nombre), "El nombre de la categoría es obligatorio");
+        Preconditions.checkArgument(nombre.length() <= LARGO_MAXIMO_NOMBRE,
+                "El nombre debe tener como máximo %s caracteres", LARGO_MAXIMO_NOMBRE);
+
+        existente.setNombre(nombre);
+
+        Categoria actualizada = categoriaRepository.save(existente);
+
+        log.info("Categoría actualizada: id={} nombre='{}'", actualizada.getId(), actualizada.getNombre());
+
+        return actualizada;
+    }
+
     @Transactional(readOnly = true)
-public Categoria obtenerCategoria(Long id) {
-    return categoriaRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "La categoría no existe"));
-}
+    public List<Producto> listarProductosPorCategoria(Long id) {
+        obtenerCategoria(id);
+        return productoRepository.findByCategoriaRelacionadaIdAndActivoTrue(id);
+    }
 
-@Transactional
-public Categoria actualizarCategoria(Long id, Categoria categoria) {
-    Categoria existente = obtenerCategoria(id);
+    @Transactional
+    public void eliminarCategoria(Long id) {
+        Categoria existente = obtenerCategoria(id);
 
-    String nombre = StringUtils.normalizeSpace(categoria.getNombre());
+        if (productoRepository.existsByCategoriaRelacionadaId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "No se puede eliminar una categoría con productos asociados");
+        }
 
-    Preconditions.checkArgument(StringUtils.isNotBlank(nombre), "El nombre de la categoría es obligatorio");
-    Preconditions.checkArgument(nombre.length() <= LARGO_MAXIMO_NOMBRE,
-            "El nombre debe tener como máximo %s caracteres", LARGO_MAXIMO_NOMBRE);
+        categoriaRepository.delete(existente);
 
-    existente.setNombre(nombre);
-
-    Categoria actualizada = categoriaRepository.save(existente);
-
-    log.info("Categoría actualizada: id={} nombre='{}'", actualizada.getId(), actualizada.getNombre());
-
-    return actualizada;
-}
+        log.info("Categoría eliminada: id={} nombre='{}'", existente.getId(), existente.getNombre());
+    }
 }
