@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -54,4 +55,26 @@ public class CategoriaController {
 
         return ResponseEntity.created(URI.create("/api/categorias/" + guardada.getId())).body(guardada);
     }
+        @Operation(summary = "Obtener categoría por id", description = "Roles permitidos: ADMIN, USER.")
+@ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Categoría encontrada"),
+        @ApiResponse(responseCode = "404", description = "La categoría no existe", content = @Content)
+})
+@GetMapping("/{id}")
+public Categoria obtenerCategoria(@Parameter(description = "Id de la categoría", example = "1") @PathVariable Long id) {
+    return categoriaService.obtenerCategoria(id);
+}
+
+@Operation(summary = "Actualizar categoría", description = "Rol permitido: ADMIN. Modifica el nombre de una categoría existente.")
+@ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Categoría actualizada"),
+        @ApiResponse(responseCode = "400", description = "Nombre vacío o demasiado largo, o JSON inválido", content = @Content),
+        @ApiResponse(responseCode = "404", description = "La categoría no existe", content = @Content),
+        @ApiResponse(responseCode = "409", description = "Ya existe una categoría con ese nombre", content = @Content)
+})
+@PutMapping("/{id}")
+public Categoria actualizarCategoria(@Parameter(description = "Id de la categoría", example = "1") @PathVariable Long id,
+                                     @Valid @RequestBody Categoria categoria) {
+    return categoriaService.actualizarCategoria(id, categoria);
+}
 }
