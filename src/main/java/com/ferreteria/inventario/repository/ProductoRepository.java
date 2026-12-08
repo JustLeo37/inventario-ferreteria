@@ -41,4 +41,10 @@ Double calcularValorInventario();
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Producto p WHERE p.id = :id")
     Optional<Producto> buscarParaActualizar(@Param("id") Long id);
+
+  
+List<Producto> findByCategoriaRelacionadaIdAndActivoTrue(Long categoriaId);
+
+
+boolean existsByCategoriaRelacionadaId(Long categoriaId);
 }
