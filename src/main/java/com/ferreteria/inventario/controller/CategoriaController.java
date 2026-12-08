@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import io.swagger.v3.oas.annotations.Parameter;
+import com.ferreteria.inventario.model.Producto;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -76,5 +77,26 @@ public Categoria obtenerCategoria(@Parameter(description = "Id de la categoría"
 public Categoria actualizarCategoria(@Parameter(description = "Id de la categoría", example = "1") @PathVariable Long id,
                                      @Valid @RequestBody Categoria categoria) {
     return categoriaService.actualizarCategoria(id, categoria);
+}
+        @Operation(summary = "Listar productos de una categoría", description = "Roles permitidos: ADMIN, USER. Devuelve los productos activos de la categoría.")
+@ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Productos de la categoría"),
+        @ApiResponse(responseCode = "404", description = "La categoría no existe", content = @Content)
+})
+@GetMapping("/{id}/productos")
+public List<Producto> listarProductosPorCategoria(@Parameter(description = "Id de la categoría", example = "1") @PathVariable Long id) {
+    return categoriaService.listarProductosPorCategoria(id);
+}
+
+@Operation(summary = "Eliminar categoría", description = "Rol permitido: ADMIN. Solo se puede eliminar una categoría sin productos asociados.")
+@ApiResponses({
+        @ApiResponse(responseCode = "204", description = "Categoría eliminada"),
+        @ApiResponse(responseCode = "404", description = "La categoría no existe", content = @Content),
+        @ApiResponse(responseCode = "409", description = "La categoría tiene productos asociados", content = @Content)
+})
+@DeleteMapping("/{id}")
+public ResponseEntity<Void> eliminarCategoria(@Parameter(description = "Id de la categoría", example = "1") @PathVariable Long id) {
+    categoriaService.eliminarCategoria(id);
+    return ResponseEntity.noContent().build();
 }
 }
