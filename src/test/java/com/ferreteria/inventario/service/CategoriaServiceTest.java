@@ -4,6 +4,7 @@ import com.ferreteria.inventario.model.Categoria;
 import com.ferreteria.inventario.repository.CategoriaRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import com.ferreteria.inventario.repository.ProductoRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -13,10 +14,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class CategoriaServiceTest {
 
     private final CategoriaRepository categoriaRepository =
-            Mockito.mock(CategoriaRepository.class);
+        Mockito.mock(CategoriaRepository.class);
+
+   private final ProductoRepository productoRepository =
+        Mockito.mock(ProductoRepository.class);
 
     private final CategoriaService categoriaService =
-            new CategoriaService(categoriaRepository);
+        new CategoriaService(categoriaRepository, productoRepository);
+
 
     @Test
     void guardarCategoria_debeRechazarNombreVacio() {
